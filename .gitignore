@@ -1,0 +1,15 @@
+# Local, machine-specific runtime data — never publish settings or logs.
+dist/PadHaloData/
+PadHaloData/
+*.log
+
+# Generated installer output (published as GitHub Release assets instead).
+release/
+artifacts/
+
+# IDE / compiler leftovers
+.vs/
+bin/
+obj/
+*.user
+*.suo
