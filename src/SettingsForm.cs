@@ -2040,32 +2040,43 @@ namespace PadHalo
             {
                 if (GetWorkspaceTabRect(i).Contains(point)) return HitWorkspaceBase + i;
             }
-            for (int i = 0; i < _displays.Length; i++)
+            // Hit testing must mirror the active workspace page. The hidden
+            // page's coordinates overlap visible controls (and, importantly,
+            // the placement map markers). Testing both pages at once lets an
+            // invisible HUD marker steal clicks from the appearance controls
+            // and starts a placement drag while that page is not displayed.
+            if (_workspacePage == 1)
             {
-                if (GetScreenChipRect(i).Contains(point)) return HitScreenBase + i;
+                for (int i = 0; i < _displays.Length; i++)
+                {
+                    if (GetScreenChipRect(i).Contains(point)) return HitScreenBase + i;
+                }
+                int markerHit = FindMarkerAt(point);
+                if (markerHit >= 0) return HitHudBase + markerHit;
+                int displayHit = FindDisplayAt(point);
+                if (displayHit >= 0)
+                {
+                    DisplayInfo display = _displays[displayHit];
+                    return GetSelectedMarkerIndexForDisplay(display) >= 0 ? HitMap : HitNone;
+                }
             }
-            int markerHit = FindMarkerAt(point);
-            if (markerHit >= 0) return HitHudBase + markerHit;
-            int displayHit = FindDisplayAt(point);
-            if (displayHit >= 0)
+            else
             {
-                DisplayInfo display = _displays[displayHit];
-                return GetSelectedMarkerIndexForDisplay(display) >= 0 ? HitMap : HitNone;
+                if (GetColorRect(true).Contains(point)) return HitBaseColor;
+                if (GetColorRect(false).Contains(point)) return HitPressedColor;
+                for (int i = 0; i < 3; i++)
+                {
+                    if (GetDpadShapeRect(i).Contains(point)) return HitDpadShapeBase + i;
+                }
+                if (GetSizeSliderRect().Contains(point)) return HitSizeSlider;
+                if (GetOpacitySliderRect().Contains(point)) return HitOpacitySlider;
+                if (GetTrailSliderRect().Contains(point)) return HitTrailSlider;
+                for (int i = 0; i < 4; i++)
+                {
+                    if (GetLayoutRect(i).Contains(point)) return HitLayoutBase + i;
+                }
+                if (GetEditorRect().Contains(point)) return HitEditLayout;
             }
-            if (GetColorRect(true).Contains(point)) return HitBaseColor;
-            if (GetColorRect(false).Contains(point)) return HitPressedColor;
-            for (int i = 0; i < 3; i++)
-            {
-                if (GetDpadShapeRect(i).Contains(point)) return HitDpadShapeBase + i;
-            }
-            if (GetSizeSliderRect().Contains(point)) return HitSizeSlider;
-            if (GetOpacitySliderRect().Contains(point)) return HitOpacitySlider;
-            if (GetTrailSliderRect().Contains(point)) return HitTrailSlider;
-            for (int i = 0; i < 4; i++)
-            {
-                if (GetLayoutRect(i).Contains(point)) return HitLayoutBase + i;
-            }
-            if (GetEditorRect().Contains(point)) return HitEditLayout;
             if (GetFooterSettingsRect().Contains(point)) return HitFooterSettings;
             if (GetExitRect().Contains(point)) return HitExit;
             return HitNone;

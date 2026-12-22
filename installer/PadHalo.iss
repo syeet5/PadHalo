@@ -2,7 +2,7 @@
 ; Build with build-installer.ps1 from the repository root (or ISCC.exe on this file).
 
 #define PadHaloName "PadHalo"
-#define PadHaloVersion "1.5.0"
+#define PadHaloVersion "1.5.1"
 #define PadHaloExe "PadHalo.exe"
 
 [Setup]

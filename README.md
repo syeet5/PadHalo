@@ -4,6 +4,8 @@
 
 支持 XInput 与 DirectInput/HID 兼容输入、最多 20 个手柄槽位、自动型号识别和布局建议、每个 HUD 独立外观、方向键形态、自定义全局快捷键，以及带可读路径和柔和渐隐的摇杆轨迹。
 
+v1.5.1 修复了一个页签交互问题：在“布局与外观”页签操作时，隐藏的“屏幕与位置”地图和 HUD 标记不会再抢占鼠标点击或误触发拖动。
+
 GitHub：[syeet5/PadHalo](https://github.com/syeet5/PadHalo) · 下载：[最新 Release](https://github.com/syeet5/PadHalo/releases/latest)
 
 ![Xbox 布局预览（示意输入）](assets/preview.png)
@@ -31,9 +33,11 @@ GitHub：[syeet5/PadHalo](https://github.com/syeet5/PadHalo) · 下载：[最新
 - **Trilingual and extensible** — Simplified Chinese, Traditional Chinese, and English are built in. New languages can be added with a single `ILanguagePack` source file, and the source is organized into small modules for further community contributions.
 - **Clean uninstall** — the in-app uninstall flow explicitly warns you and removes the program plus all local settings and logs. The portable executable is self-contained.
 
+Version 1.5.1 fixes a tab hit-testing issue: controls and hidden placement markers from “Display & position” could receive clicks while “Layout & appearance” was open. Hidden workspace controls are now excluded, so appearance controls no longer accidentally start a HUD drag.
+
 ### Download
 
-- **Installer (recommended):** `PadHalo-Setup-1.5.0.exe` — per-user install, optional desktop shortcut, language selection first, uninstaller included.
+- **Installer (recommended):** `PadHalo-Setup-1.5.1.exe` — per-user install, optional desktop shortcut, language selection first, uninstaller included.
 - **Portable:** `PadHalo.exe` — run directly. Windows 10/11 and .NET Framework 4.x are already available on supported systems.
 
 > The release binaries are not commercially code-signed. Windows may show an "Unknown publisher" or SmartScreen prompt; verify the SHA-256 checksums attached to the release before running.
@@ -62,9 +66,9 @@ GitHub：[syeet5/PadHalo](https://github.com/syeet5/PadHalo) · 下载：[最新
 
 ## 安装包
 
-在 [GitHub Releases](https://github.com/syeet5/PadHalo/releases/latest) 下载 `PadHalo-Setup-1.5.0.exe`，它是标准 Windows 安装向导（简体中文 / 繁體中文 / English 可选）：
+在 [GitHub Releases](https://github.com/syeet5/PadHalo/releases/latest) 下载 `PadHalo-Setup-1.5.1.exe`，它是标准 Windows 安装向导（简体中文 / 繁體中文 / English 可选）：
 
-- 安装器脚本设置了 `ShowLanguageDialog=yes`：**向导会先询问语言**，选好后才显示欢迎页和后续页面。`release\PadHalo-Setup-1.5.0.exe` 即包含完整 v1.5.0 主程序的安装包，支持简体中文 / 繁體中文 / English 安装向导。
+- 安装器脚本设置了 `ShowLanguageDialog=yes`：**向导会先询问语言**，选好后才显示欢迎页和后续页面。`release\PadHalo-Setup-1.5.1.exe` 即包含完整 v1.5.1 主程序的安装包，支持简体中文 / 繁體中文 / English 安装向导。
 - 在 **选择目标位置** 页面可以选择安装目录，默认是当前用户的 `%LOCALAPPDATA%\Programs\PadHalo`，不需要管理员权限；也可以点“浏览”换到其他可写目录。
 - 在 **选择附加任务** 页面有 **创建桌面快捷方式** 选项，默认勾选；取消勾选就只创建开始菜单快捷方式，不创建桌面快捷方式。
 - 安装完成页可以勾选立即启动 PadHalo。安装向导会创建一个开始菜单快捷方式，并在“设置 → 应用 → 已安装的应用”中注册卸载程序。
@@ -251,7 +255,7 @@ GitHub：[syeet5/PadHalo](https://github.com/syeet5/PadHalo) · 下载：[最新
 
 - 配置、日志优先存放在 `%LOCALAPPDATA%\PadHalo\`。
 - 如果当前进程写不了该目录，会自动改放到可写的 `PadHaloData\`（在本工作区里是 `dist\PadHaloData\`），不影响使用。设置文件是 `settings.ini`，日志是 `padhalo.log`。
-- `dist\PadHalo.exe`：v1.5.0 便携版成品，无第三方运行库；依赖 Windows 自带的 .NET Framework 4.x、XInput、WinMM 和 System.Management。`release\PadHalo-Setup-1.5.0.exe` 是与本版本源码、便携版一致的安装包；发布时把安装包、便携版与 `PadHalo-v1.5.0-SHA256SUMS.txt` 一并附在 GitHub Release。
+- `dist\PadHalo.exe`：v1.5.1 便携版成品，无第三方运行库；依赖 Windows 自带的 .NET Framework 4.x、XInput、WinMM 和 System.Management。`release\PadHalo-Setup-1.5.1.exe` 是与本版本源码、便携版一致的安装包；发布时把安装包、便携版与 `PadHalo-v1.5.1-SHA256SUMS.txt` 一并附在 GitHub Release。
 - 设置文件保留 `language=` 等全局项和 `hotkey.<动作>`（原生修饰键位掩码,虚拟键码，例如 `3,72`；`0,0` 表示未分配），并用 `controller.<槽位>.*` 保存每个手柄的名称、识别型号 `model=`、继承状态、布局、大小、颜色、方向键形态 `dpreshape=`、透明度、摇杆轨迹暂留 `trailms=`（0–2000 毫秒，步进 100）、自定义布局、`position=x,y`（统一的屏幕1基准比例）和 `displayscreen.<设备名>=1`（各屏独立开关）。根级 `trailms=` 保存 HUD1 的兼容值。新字段缺失时按旧默认值加载，旧配置不会丢；早期测试构建写出的 `trailinterval=` 会被忽略，不影响其他设置。v1.4 单手柄配置会自动迁移为 HUD1；v1.5 的旧 `showhud` 与按屏位置会迁移为屏幕 1 开关和统一比例。
 - 托盘图标由标准 `NotifyIcon` 注册。Windows 11 可能把新图标放进 `^` 折叠区；也可以在“设置 → 个性化 → 任务栏 → 其他系统托盘图标”里设为显示。若从受限的自动化环境启动，请确认启动的 exe 没有被 NTFS 标为“低完整性”（`build.ps1` 会在编译后主动把产物设为 Medium）。
 - `src\`：C# 源码；`src\Languages\` 可用于社区语言扩展（构建脚本会递归编译 `src\` 下的 `.cs`）；`tools\make-icon.ps1` 生成应用图标；`build.ps1` 用系统自带的 `csc.exe` 编译，无 NuGet 或网络依赖。
