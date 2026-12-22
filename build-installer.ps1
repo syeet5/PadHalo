@@ -43,7 +43,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Inno Setup compiler failed with exit code $LASTEXITCODE."
 }
 
-$output = Join-Path $root 'release\PadHalo-Setup-1.4.0.exe'
+$output = Join-Path $root 'release\PadHalo-Setup-1.5.0.exe'
 if (-not (Test-Path -LiteralPath $output)) {
     throw "Compiler finished but the expected installer was not found: $output"
 }

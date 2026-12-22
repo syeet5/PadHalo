@@ -40,12 +40,12 @@ namespace PadHalo
         private const int HitSnapToggle = 303;
         private const int HitNone = -1;
 
-        private static readonly Color Accent = Color.FromArgb(143, 245, 211);
-        private static readonly Color AccentBright = Color.FromArgb(171, 251, 225);
-        private static readonly Color Ink = Color.FromArgb(239, 247, 243);
-        private static readonly Color InkSoft = Color.FromArgb(163, 186, 179);
-        private static readonly Color InkMuted = Color.FromArgb(112, 137, 130);
-        private static readonly Color Danger = Color.FromArgb(244, 171, 155);
+        private static Color Accent { get { return UiTheme.Accent; } }
+        private static Color AccentBright { get { return UiTheme.AccentBright; } }
+        private static Color Ink { get { return UiTheme.Ink; } }
+        private static Color InkSoft { get { return UiTheme.InkSoft; } }
+        private static Color InkMuted { get { return UiTheme.InkMuted; } }
+        private static Color Danger { get { return UiTheme.Danger; } }
 
         private static readonly Font FontTitle = new Font("Microsoft YaHei UI", 22f, FontStyle.Bold, GraphicsUnit.Pixel);
         private static readonly Font FontSubtitle = new Font("Microsoft YaHei UI", 11.5f, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -69,6 +69,8 @@ namespace PadHalo
         private bool _snapToGrid;
         private Color _baseColor = HudPalette.DefaultBaseColor;
         private Color _pressedColor = HudPalette.DefaultPressedColor;
+        private TriggerDisplayMode _triggerDisplay = TriggerDisplayMode.Percent;
+        private DpadShape _dpadShape = DpadShape.Chevron;
         private PadState _state;
         private int _hover = HitNone;
         private int _pressed = HitNone;
@@ -89,10 +91,10 @@ namespace PadHalo
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = true;
-            TopMost = true;
+            TopMost = false;
             Text = Loc.T("editor.title");
             Name = "PadHaloLayoutEditor";
-            BackColor = Color.FromArgb(15, 25, 23);
+            BackColor = UiTheme.C(255,15,25,23);
             DoubleBuffered = true;
             ResizeRedraw = true;
             KeyPreview = true;
@@ -129,7 +131,7 @@ namespace PadHalo
             base.OnHandleCreated(e);
             try
             {
-                int preference = 2;
+                int preference = 1;
                 NativeMethods.DwmSetWindowAttribute(Handle, 33, ref preference, sizeof(int));
                 uint dpi = NativeMethods.GetDpiForWindow(Handle);
                 if (dpi > 0)
@@ -165,6 +167,12 @@ namespace PadHalo
             int y = area.Top + (area.Height - height) / 2;
             if (y < area.Top + 8) y = area.Top + 8;
             Location = new Point(x, y);
+            using (GraphicsPath shape = HudRenderer.RoundRect(0f, 0f, width, height, 18f * _scale))
+            {
+                Region oldRegion = Region;
+                Region = new Region(shape);
+                if (oldRegion != null) oldRegion.Dispose();
+            }
         }
 
         public void RefreshLanguage()
@@ -181,7 +189,8 @@ namespace PadHalo
         }
 
         public void SetModel(HudLayout layout, ControllerStyle style, bool snapToGrid, PadState state,
-            Color baseColor, Color pressedColor)
+            Color baseColor, Color pressedColor, TriggerDisplayMode triggerDisplay = TriggerDisplayMode.Percent,
+            DpadShape dpadShape = DpadShape.Chevron)
         {
             _layout = layout != null ? layout.Clone() : HudLayout.CreateDefault();
             _style = style;
@@ -189,6 +198,8 @@ namespace PadHalo
             _state = state;
             _baseColor = HudPalette.Opaque(baseColor);
             _pressedColor = HudPalette.Opaque(pressedColor);
+            _triggerDisplay = triggerDisplay;
+            _dpadShape = dpadShape;
             if (IsHandleCreated) Invalidate();
         }
 
@@ -255,7 +266,7 @@ namespace PadHalo
 
             RectangleF full = new RectangleF(0f, 0f, DesignWidth, DesignHeight);
             using (LinearGradientBrush background = new LinearGradientBrush(
-                       full, Color.FromArgb(255, 21, 35, 32), Color.FromArgb(255, 10, 18, 19), 90f))
+                       full, UiTheme.C(255,21,35,32), UiTheme.C(255,10,18,19), 90f))
             {
                 g.FillRectangle(background, full);
             }
@@ -284,7 +295,7 @@ namespace PadHalo
             if (hover)
             {
                 using (GraphicsPath bg = HudRenderer.RoundRect(CloseRect.X, CloseRect.Y, CloseRect.Width, CloseRect.Height, 18f))
-                using (SolidBrush fill = new SolidBrush(Color.FromArgb(22, 255, 255, 255)))
+                using (SolidBrush fill = new SolidBrush(UiTheme.C(22,255,255,255)))
                 {
                     g.FillPath(fill, bg);
                 }
@@ -298,7 +309,7 @@ namespace PadHalo
                 g.DrawLine(pen, cx - 5.3f, cy - 5.3f, cx + 5.3f, cy + 5.3f);
                 g.DrawLine(pen, cx + 5.3f, cy - 5.3f, cx - 5.3f, cy + 5.3f);
             }
-            using (Pen divider = new Pen(Color.FromArgb(25, 208, 233, 224), 1f))
+            using (Pen divider = new Pen(UiTheme.C(25,208,233,224), 1f))
             {
                 g.DrawLine(divider, 32f, 72f, DesignWidth - 32f, 72f);
             }
@@ -310,7 +321,7 @@ namespace PadHalo
             using (GraphicsPath canvasPath = HudRenderer.RoundRect(canvas.X, canvas.Y, canvas.Width, canvas.Height, 14f))
             using (LinearGradientBrush fill = new LinearGradientBrush(
                        new RectangleF(canvas.X, canvas.Y, canvas.Width, canvas.Height),
-                       Color.FromArgb(255, 10, 21, 21), Color.FromArgb(255, 6, 14, 16), 90f))
+                       UiTheme.C(255,10,21,21), UiTheme.C(255,6,14,16), 90f))
             using (Pen edge = new Pen(Color.FromArgb(78, Accent.R, Accent.G, Accent.B), 1.1f))
             {
                 g.FillPath(fill, canvasPath);
@@ -319,8 +330,8 @@ namespace PadHalo
                 g.SetClip(canvasPath, CombineMode.Intersect);
                 float gridStep = HudGeometry.GridStep * PreviewScale;
                 float step = gridStep;
-                using (Pen grid = new Pen(Color.FromArgb(12, 183, 216, 204), 1f))
-                using (Pen majorGrid = new Pen(Color.FromArgb(22, 183, 216, 204), 1f))
+                using (Pen grid = new Pen(UiTheme.C(12,183,216,204), 1f))
+                using (Pen majorGrid = new Pen(UiTheme.C(22,183,216,204), 1f))
                 {
                     int index = 1;
                     for (float x = canvas.X + step; x < canvas.Right; x += step, index++)
@@ -338,7 +349,7 @@ namespace PadHalo
                 // more visibly, so the grid can be read at a glance.
                 float right = canvas.Right;
                 float bottom = canvas.Bottom;
-                using (Pen thirds = new Pen(Color.FromArgb(30, 210, 235, 225), 1f))
+                using (Pen thirds = new Pen(UiTheme.C(30,210,235,225), 1f))
                 {
                     thirds.DashStyle = DashStyle.Custom;
                     thirds.DashPattern = new float[] { 2f, 5f };
@@ -367,7 +378,7 @@ namespace PadHalo
                     shown.Connected = true;
                 }
                 using (Bitmap preview = HudRenderer.Render(shown, _style, _layout, _scale * PreviewScale,
-                           _baseColor, _pressedColor))
+                           _baseColor, _pressedColor, _triggerDisplay, _dpadShape))
                 {
                     g.DrawImage(preview, canvas.X, canvas.Y, canvas.Width, canvas.Height);
                 }
@@ -422,8 +433,8 @@ namespace PadHalo
             bool snapHover = _hover == HitSnapToggle;
             using (GraphicsPath rowPath = HudRenderer.RoundRect(SnapRowRect.X, SnapRowRect.Y,
                        SnapRowRect.Width, SnapRowRect.Height, 12f))
-            using (SolidBrush rowFill = new SolidBrush(snapHover ? Color.FromArgb(210, 25, 42, 38) : Color.FromArgb(150, 17, 31, 28)))
-            using (Pen rowEdge = new Pen(snapHover ? Color.FromArgb(95, 165, 217, 202) : Color.FromArgb(38, 165, 200, 190), 1f))
+            using (SolidBrush rowFill = new SolidBrush(snapHover ? UiTheme.C(210,25,42,38) : UiTheme.C(150,17,31,28)))
+            using (Pen rowEdge = new Pen(snapHover ? UiTheme.C(95,165,217,202) : UiTheme.C(38,165,200,190), 1f))
             {
                 g.FillPath(rowFill, rowPath);
                 g.DrawPath(rowEdge, rowPath);
@@ -438,28 +449,28 @@ namespace PadHalo
             using (GraphicsPath track = HudRenderer.RoundRect(trackX, trackY, trackWidth, trackHeight, 12f))
             using (SolidBrush fill = new SolidBrush(_snapToGrid
                        ? (snapHover ? AccentBright : Accent)
-                       : (snapHover ? Color.FromArgb(71, 91, 85) : Color.FromArgb(50, 67, 62))))
+                       : (snapHover ? UiTheme.C(255,71,91,85) : UiTheme.C(255,50,67,62))))
             {
                 g.FillPath(fill, track);
             }
             if (!_snapToGrid)
             {
                 using (GraphicsPath track = HudRenderer.RoundRect(trackX + 0.5f, trackY + 0.5f, trackWidth - 1f, trackHeight - 1f, 11.5f))
-                using (Pen edge = new Pen(Color.FromArgb(75, 160, 190, 180), 1f))
+                using (Pen edge = new Pen(UiTheme.C(75,160,190,180), 1f))
                 {
                     g.DrawPath(edge, track);
                 }
             }
             float knobCx = _snapToGrid ? trackX + trackWidth - 13f : trackX + 13f;
-            using (SolidBrush knob = new SolidBrush(_snapToGrid ? Color.FromArgb(10, 26, 22) : Color.FromArgb(189, 207, 200)))
+            using (SolidBrush knob = new SolidBrush(_snapToGrid ? UiTheme.C(255,10,26,22) : UiTheme.C(255,189,207,200)))
             {
                 g.FillEllipse(knob, knobCx - 9f, trackY + trackHeight / 2f - 9f, 18f, 18f);
             }
 
             bool resetHover = _hover == HitReset;
             using (GraphicsPath path = HudRenderer.RoundRect(ResetRect.X, ResetRect.Y, ResetRect.Width, ResetRect.Height, 12f))
-            using (SolidBrush fill = new SolidBrush(resetHover ? Color.FromArgb(235, 30, 48, 44) : Color.FromArgb(180, 18, 31, 29)))
-            using (Pen edge = new Pen(resetHover ? Color.FromArgb(120, 188, 215, 205) : Color.FromArgb(55, 180, 207, 198), 1f))
+            using (SolidBrush fill = new SolidBrush(resetHover ? UiTheme.C(235,30,48,44) : UiTheme.C(180,18,31,29)))
+            using (Pen edge = new Pen(resetHover ? UiTheme.C(120,188,215,205) : UiTheme.C(55,180,207,198), 1f))
             {
                 g.FillPath(fill, path);
                 g.DrawPath(edge, path);
@@ -473,7 +484,7 @@ namespace PadHalo
             {
                 g.FillPath(fill, path);
             }
-            DrawText(g, Loc.T("editor.done"), FontPrimary, Color.FromArgb(8, 25, 21), DoneRect,
+            DrawText(g, Loc.T("editor.done"), FontPrimary, UiTheme.C(255,8,25,21), DoneRect,
                 StringAlignment.Center, StringAlignment.Center);
         }
 
@@ -481,8 +492,8 @@ namespace PadHalo
         {
             RectangleF panel = new RectangleF(PanelX, PanelY, PanelWidth, 452f);
             using (GraphicsPath path = HudRenderer.RoundRect(panel.X, panel.Y, panel.Width, panel.Height, 14f))
-            using (SolidBrush fill = new SolidBrush(Color.FromArgb(210, 18, 32, 29)))
-            using (Pen edge = new Pen(Color.FromArgb(46, 165, 200, 190), 1f))
+            using (SolidBrush fill = new SolidBrush(UiTheme.C(210,18,32,29)))
+            using (Pen edge = new Pen(UiTheme.C(46,165,200,190), 1f))
             {
                 g.FillPath(fill, path);
                 g.DrawPath(edge, path);
@@ -502,11 +513,11 @@ namespace PadHalo
                 bool hover = _hover == HitStyleBase + i;
                 Color fillColor = selected
                     ? Color.FromArgb(hover ? 58 : 42, Accent.R, Accent.G, Accent.B)
-                    : (hover ? Color.FromArgb(230, 31, 49, 45) : Color.FromArgb(190, 13, 24, 23));
+                    : (hover ? UiTheme.C(230,31,49,45) : UiTheme.C(190,13,24,23));
                 Color textColor = selected ? Accent : (hover ? Ink : InkSoft);
                 using (GraphicsPath cell = HudRenderer.RoundRect(rect.X, rect.Y, rect.Width, rect.Height, 8f))
                 using (SolidBrush fill = new SolidBrush(fillColor))
-                using (Pen border = new Pen(selected ? Color.FromArgb(210, Accent.R, Accent.G, Accent.B) : Color.FromArgb(40, 170, 200, 190), selected ? 1.2f : 1f))
+                using (Pen border = new Pen(selected ? Color.FromArgb(210, Accent.R, Accent.G, Accent.B) : UiTheme.C(40,170,200,190), selected ? 1.2f : 1f))
                 {
                     g.FillPath(fill, cell);
                     g.DrawPath(border, cell);
@@ -514,7 +525,7 @@ namespace PadHalo
                 DrawText(g, HudText.LayoutName((HudLayoutPreset)style), FontChip, textColor, rect,
                     StringAlignment.Center, StringAlignment.Center);
             }
-            using (Pen divider = new Pen(Color.FromArgb(25, 208, 233, 224), 1f))
+            using (Pen divider = new Pen(UiTheme.C(25,208,233,224), 1f))
             {
                 g.DrawLine(divider, PanelX + 20f, 188f, PanelX + PanelWidth - 20f, 188f);
             }
@@ -536,7 +547,7 @@ namespace PadHalo
                 float cy = row.Y + row.Height / 2f;
                 RectangleF box = new RectangleF(row.X + 3f, cy - 7f, 14f, 14f);
                 using (GraphicsPath boxPath = HudRenderer.RoundRect(box.X, box.Y, box.Width, box.Height, 4f))
-                using (SolidBrush boxFill = new SolidBrush(visible ? Accent : Color.FromArgb(205, 14, 26, 24)))
+                using (SolidBrush boxFill = new SolidBrush(visible ? Accent : UiTheme.C(205,14,26,24)))
                 using (Pen boxEdge = new Pen(visible ? Accent : Color.FromArgb(hover ? 155 : 95, 197, 222, 214), 1.2f))
                 {
                     g.FillPath(boxFill, boxPath);
@@ -544,7 +555,7 @@ namespace PadHalo
                 }
                 if (visible)
                 {
-                    using (Pen tick = new Pen(Color.FromArgb(255, 9, 29, 23), 1.8f))
+                    using (Pen tick = new Pen(UiTheme.C(255,9,29,23), 1.8f))
                     {
                         tick.StartCap = LineCap.Round;
                         tick.EndCap = LineCap.Round;

@@ -19,11 +19,25 @@ namespace PadHalo
         Custom
     }
 
+    /// <summary>Per-HUD shape used for the four independent D-pad directions.</summary>
+    internal enum DpadShape
+    {
+        Chevron,
+        Pentagon,
+        Keycap
+    }
+
     internal enum HudSize
     {
-        Small,
-        Medium,
-        Large
+        Small = 100,
+        Medium = 120,
+        Large = 140,
+        ExtraLarge = 160,
+        Huge = 180,
+        Giant = 200,
+        Colossal = 220,
+        Ultra = 240,
+        Maximum = 260
     }
 
     internal enum HudElement
@@ -144,11 +158,42 @@ namespace PadHalo
         public bool SnapToGrid = false;
         public Color BaseColor = HudPalette.DefaultBaseColor;
         public Color PressedColor = HudPalette.DefaultPressedColor;
-        public UiLanguage Language = UiLanguage.SimplifiedChinese;
+        public DpadShape DpadShape = DpadShape.Chevron;
+        public int StickTrailDurationMs = StickTrailHistory.DefaultDurationMs;
+        public readonly ShortcutSettings Shortcuts = new ShortcutSettings();
+        public AppLanguage Language = AppLanguage.SimplifiedChinese;
+        public UiThemeMode Theme = UiThemeMode.Default;
         public string ActiveScreen = string.Empty;
         public readonly Dictionary<string, HudPosition> ScreenPositions =
             new Dictionary<string, HudPosition>(StringComparer.OrdinalIgnoreCase);
+        public readonly List<ControllerProfile> Controllers = new List<ControllerProfile>();
+        public int NextControllerOrder = 1;
         private HudLayout _presetLayout;
+
+        public ControllerProfile FindController(int slot)
+        {
+            for (int i = 0; i < Controllers.Count; i++)
+            {
+                if (Controllers[i].Slot == slot) return Controllers[i];
+            }
+            return null;
+        }
+
+        public ControllerProfile PrimaryProfile
+        {
+            get
+            {
+                ControllerProfile primary = null;
+                for (int i = 0; i < Controllers.Count; i++)
+                {
+                    if (primary == null || Controllers[i].Order < primary.Order)
+                    {
+                        primary = Controllers[i];
+                    }
+                }
+                return primary;
+            }
+        }
 
         public ControllerStyle EffectiveStyle
         {
@@ -236,14 +281,23 @@ namespace PadHalo
 
         public static float SizeFactor(HudSize size)
         {
-            switch (size)
+            return SizePercent(size) / 100f;
+        }
+
+        public static int SizePercent(HudSize size)
+        {
+            int value = (int)size;
+            return value >= 100 && value <= 260 ? value : 120;
+        }
+
+        public static HudSize[] SizeSteps
+        {
+            get
             {
-                case HudSize.Small:
-                    return 0.85f;
-                case HudSize.Large:
-                    return 1.18f;
-                default:
-                    return 1f;
+                return new[] {
+                    HudSize.Small, HudSize.Medium, HudSize.Large, HudSize.ExtraLarge,
+                    HudSize.Huge, HudSize.Giant, HudSize.Colossal, HudSize.Ultra, HudSize.Maximum
+                };
             }
         }
 
@@ -253,13 +307,13 @@ namespace PadHalo
             {
                 // Every anchor sits on the editor's 10-unit grid. Controls keep
                 // their full size; the gaps around them are what got smaller.
-                case HudElement.LeftTrigger: return new PointF(10f, 10f);
-                case HudElement.RightTrigger: return new PointF(260f, 10f);
-                case HudElement.LeftShoulder: return new PointF(100f, 10f);
-                case HudElement.RightShoulder: return new PointF(210f, 10f);
-                case HudElement.Back: return new PointF(150f, 20f);
-                case HudElement.Start: return new PointF(180f, 20f);
-                case HudElement.LeftStick: return new PointF(70f, 90f);
+                case HudElement.LeftTrigger: return new PointF(50f, 20f);
+                case HudElement.RightTrigger: return new PointF(220f, 20f);
+                case HudElement.LeftShoulder: return new PointF(100f, 20f);
+                case HudElement.RightShoulder: return new PointF(210f, 20f);
+                case HudElement.Back: return new PointF(150f, 30f);
+                case HudElement.Start: return new PointF(180f, 30f);
+                case HudElement.LeftStick: return new PointF(80f, 90f);
                 case HudElement.RightStick: return new PointF(280f, 90f);
                 case HudElement.DPadUp: return new PointF(140f, 70f);
                 case HudElement.DPadDown: return new PointF(140f, 110f);
@@ -323,22 +377,12 @@ namespace PadHalo
 
         public static string SizeName(HudSize size)
         {
-            switch (size)
-            {
-                case HudSize.Small: return Loc.T("size.small");
-                case HudSize.Large: return Loc.T("size.large");
-                default: return Loc.T("size.medium");
-            }
+            return HudGeometry.SizePercent(size) + "%";
         }
 
         public static string SizeHint(HudSize size)
         {
-            switch (size)
-            {
-                case HudSize.Small: return "85%";
-                case HudSize.Large: return "118%";
-                default: return "100%";
-            }
+            return HudGeometry.SizePercent(size) + "%";
         }
 
         public static string TriggerLabel(ControllerStyle style, bool left)
@@ -378,7 +422,7 @@ namespace PadHalo
 
         public static string ElementName(HudElement element, ControllerStyle style)
         {
-            string separator = Loc.Current == UiLanguage.English ? " · " : "  ";
+            string separator = Loc.Current == AppLanguage.English ? " · " : "  ";
             switch (element)
             {
                 case HudElement.LeftTrigger:
@@ -392,16 +436,16 @@ namespace PadHalo
                 case HudElement.Back:
                     if (style == ControllerStyle.Switch) return "−" + separator + Loc.T("el.minus");
                     if (style == ControllerStyle.PlayStation) return Loc.T("el.share");
-                    if (Loc.Current == UiLanguage.English) return "View";
+                    if (Loc.Current == AppLanguage.English) return "View";
                     return "View" + separator + Loc.T("el.view");
                 case HudElement.Start:
                     if (style == ControllerStyle.Switch) return "+" + separator + Loc.T("el.plus");
                     if (style == ControllerStyle.PlayStation)
                     {
-                        if (Loc.Current == UiLanguage.English) return "Options";
+                        if (Loc.Current == AppLanguage.English) return "Options";
                         return "Options" + separator + Loc.T("el.options");
                     }
-                    if (Loc.Current == UiLanguage.English) return "Menu";
+                    if (Loc.Current == AppLanguage.English) return "Menu";
                     return "Menu" + separator + Loc.T("el.menu");
                 case HudElement.LeftStick: return Loc.T("el.leftStick") + separator + "L3";
                 case HudElement.RightStick: return Loc.T("el.rightStick") + separator + "R3";
@@ -422,7 +466,7 @@ namespace PadHalo
 
         private static string FaceName(ControllerStyle style, string positionKey, string xbox, string ns, string ps)
         {
-            string separator = Loc.Current == UiLanguage.English ? " · " : "  ";
+            string separator = Loc.Current == AppLanguage.English ? " · " : "  ";
             string position = Loc.T(positionKey);
             if (style == ControllerStyle.Switch) return position + separator + ns;
             if (style == ControllerStyle.PlayStation) return position + separator + ps;

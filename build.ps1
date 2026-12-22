@@ -35,7 +35,7 @@ if (Test-Path -LiteralPath $tempOutput) {
     Remove-Item -LiteralPath $tempOutput -Force
 }
 
-$sources = @(Get-ChildItem -LiteralPath $src -Filter '*.cs' | Sort-Object Name | ForEach-Object { $_.FullName })
+$sources = @(Get-ChildItem -LiteralPath $src -Filter '*.cs' -Recurse | Sort-Object FullName | ForEach-Object { $_.FullName })
 $compilerArgs = @(
     '/nologo'
     '/target:winexe'
@@ -50,6 +50,7 @@ $compilerArgs = @(
     "/resource:$icon,PadHalo.app.ico"
     '/r:System.dll'
     '/r:System.Drawing.dll'
+    '/r:System.Management.dll'
     '/r:System.Windows.Forms.dll'
     "/out:$tempOutput"
 ) + $sources
@@ -69,6 +70,12 @@ $icacls = Join-Path $env:SystemRoot 'System32\icacls.exe'
 & $icacls $output /setintegritylevel Medium | Out-Null
 if ($LASTEXITCODE -ne 0) {
     throw "Could not set the executable's integrity level to Medium (icacls exit $LASTEXITCODE)."
+}
+
+$licenseSource = Join-Path $root 'LICENSE.txt'
+$licenseTarget = Join-Path $dist 'LICENSE.txt'
+if (Test-Path -LiteralPath $licenseSource) {
+    Copy-Item -LiteralPath $licenseSource -Destination $licenseTarget -Force
 }
 
 $info = Get-Item -LiteralPath $output

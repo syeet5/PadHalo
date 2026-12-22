@@ -13,6 +13,7 @@ namespace PadHalo
         [STAThread]
         private static int Main(string[] args)
         {
+            Loc.LoadExtensions();
             if (args.Length >= 2 && string.Equals(args[0], "--render-preview", StringComparison.OrdinalIgnoreCase))
             {
                 try
@@ -38,7 +39,9 @@ namespace PadHalo
                     Color pressedColor = HudPalette.DefaultPressedColor;
                     if (args.Length >= 6) HudPalette.TryParseHex(args[5], out baseColor);
                     if (args.Length >= 7) HudPalette.TryParseHex(args[6], out pressedColor);
-                    RenderPreview(args[1], scale, style, size, baseColor, pressedColor);
+                    DpadShape dpadShape = DpadShape.Chevron;
+                    if (args.Length >= 8) Enum.TryParse<DpadShape>(args[7], true, out dpadShape);
+                    RenderPreview(args[1], scale, style, size, baseColor, pressedColor, dpadShape);
                     return 0;
                 }
                 catch (Exception ex)
@@ -138,10 +141,11 @@ namespace PadHalo
         }
 
         private static void RenderPreview(string filePath, float scale, ControllerStyle style, HudSize size,
-            Color baseColor, Color pressedColor)
+            Color baseColor, Color pressedColor, DpadShape dpadShape)
         {
             using (Bitmap hud = HudRenderer.Render(HudRenderer.CreateDemoState(), style,
-                       HudLayout.CreateDefault(), scale * HudGeometry.SizeFactor(size), baseColor, pressedColor))
+                       HudLayout.CreateDefault(), scale * HudGeometry.SizeFactor(size), baseColor, pressedColor,
+                       TriggerDisplayMode.Percent, dpadShape))
             using (Bitmap canvas = new Bitmap(hud.Width, hud.Height, PixelFormat.Format32bppPArgb))
             using (Graphics g = Graphics.FromImage(canvas))
             using (LinearGradientBrush backdrop = new LinearGradientBrush(
