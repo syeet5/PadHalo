@@ -161,8 +161,13 @@ namespace PadHalo
         public DpadShape DpadShape = DpadShape.Chevron;
         public int StickTrailDurationMs = StickTrailHistory.DefaultDurationMs;
         public readonly ShortcutSettings Shortcuts = new ShortcutSettings();
+        public bool ShortcutsEnabled = true;
         public AppLanguage Language = AppLanguage.SimplifiedChinese;
         public UiThemeMode Theme = UiThemeMode.Default;
+        public UpdateCheckInterval UpdateInterval = UpdateCheckInterval.EveryLaunch;
+        public DateTime? LastUpdateCheckUtc;
+        public string LatestKnownUpdateVersion = string.Empty;
+        public string UpdateNotifiedVersion = string.Empty;
         public string ActiveScreen = string.Empty;
         public readonly Dictionary<string, HudPosition> ScreenPositions =
             new Dictionary<string, HudPosition>(StringComparer.OrdinalIgnoreCase);

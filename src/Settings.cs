@@ -197,6 +197,53 @@ namespace PadHalo
                                 config.Shortcuts.Set(action, ShortcutCatalog.FromStorage(value));
                             }
                         }
+                        else if (string.Equals(key, "shortcutsenabled", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (value == "1" || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(value, "yes", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(value, "on", StringComparison.OrdinalIgnoreCase))
+                            {
+                                config.ShortcutsEnabled = true;
+                            }
+                            else if (value == "0" || string.Equals(value, "false", StringComparison.OrdinalIgnoreCase) ||
+                                     string.Equals(value, "no", StringComparison.OrdinalIgnoreCase) ||
+                                     string.Equals(value, "off", StringComparison.OrdinalIgnoreCase))
+                            {
+                                config.ShortcutsEnabled = false;
+                            }
+                        }
+                        else if (string.Equals(key, "update.interval", StringComparison.OrdinalIgnoreCase))
+                        {
+                            UpdateCheckInterval interval;
+                            if (UpdatePolicy.TryParseInterval(value, out interval))
+                            {
+                                config.UpdateInterval = interval;
+                            }
+                        }
+                        else if (string.Equals(key, "update.lastcheck", StringComparison.OrdinalIgnoreCase))
+                        {
+                            DateTime lastCheck;
+                            if (DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out lastCheck))
+                            {
+                                config.LastUpdateCheckUtc = lastCheck.ToUniversalTime();
+                            }
+                        }
+                        else if (string.Equals(key, "update.latestversion", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Version latestVersion;
+                            if (UpdateChecker.TryParseReleaseVersion(value, out latestVersion))
+                            {
+                                config.LatestKnownUpdateVersion = UpdateChecker.FormatVersion(latestVersion);
+                            }
+                        }
+                        else if (string.Equals(key, "update.notifiedversion", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Version notifiedVersion;
+                            if (UpdateChecker.TryParseReleaseVersion(value, out notifiedVersion))
+                            {
+                                config.UpdateNotifiedVersion = UpdateChecker.FormatVersion(notifiedVersion);
+                            }
+                        }
                         else if (string.Equals(key, "snapgrid", StringComparison.OrdinalIgnoreCase))
                         {
                             config.SnapToGrid = value == "1" ||
@@ -627,6 +674,23 @@ namespace PadHalo
                 {
                     ShortcutAction action = ShortcutCatalog.Actions[i];
                     text.AppendLine("hotkey." + action + "=" + ShortcutCatalog.ToStorage(config.Shortcuts.Get(action)));
+                }
+                text.AppendLine("shortcutsenabled=" + (config.ShortcutsEnabled ? "1" : "0"));
+                text.AppendLine("update.interval=" + UpdatePolicy.ToStorage(config.UpdateInterval));
+                if (config.LastUpdateCheckUtc.HasValue)
+                {
+                    text.AppendLine("update.lastcheck=" + config.LastUpdateCheckUtc.Value.ToUniversalTime()
+                        .ToString("o", CultureInfo.InvariantCulture));
+                }
+                if (!string.IsNullOrEmpty(config.LatestKnownUpdateVersion))
+                {
+                    text.AppendLine("update.latestversion=" +
+                        config.LatestKnownUpdateVersion.Replace("\r", string.Empty).Replace("\n", string.Empty));
+                }
+                if (!string.IsNullOrEmpty(config.UpdateNotifiedVersion))
+                {
+                    text.AppendLine("update.notifiedversion=" +
+                        config.UpdateNotifiedVersion.Replace("\r", string.Empty).Replace("\n", string.Empty));
                 }
                 text.AppendLine("language=" + config.Language);
                 text.AppendLine("theme=" + config.Theme);

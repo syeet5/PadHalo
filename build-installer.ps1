@@ -43,7 +43,12 @@ if ($LASTEXITCODE -ne 0) {
     throw "Inno Setup compiler failed with exit code $LASTEXITCODE."
 }
 
-$output = Join-Path $root 'release\PadHalo-Setup-1.5.1.exe'
+$versionMatch = [regex]::Match((Get-Content -Raw -Encoding UTF8 -LiteralPath $script),
+    '(?m)^#define PadHaloVersion "([^"]+)"')
+if (-not $versionMatch.Success) {
+    throw "Could not read PadHaloVersion from $script."
+}
+$output = Join-Path $root ("release\PadHalo-Setup-{0}.exe" -f $versionMatch.Groups[1].Value)
 if (-not (Test-Path -LiteralPath $output)) {
     throw "Compiler finished but the expected installer was not found: $output"
 }

@@ -1,0 +1,82 @@
+PadHalo — 授权、非商用与免责声明
+PadHalo — License, Non-Commercial Notice & Disclaimer
+
+项目仓库 / Repository: https://github.com/syeet5/PadHalo
+适用版本 / Version: 1.5.1
+
+════════════════════════════════════════════════════════════
+一、免费提供、禁止商用 / FREE, NON-COMMERCIAL SOFTWARE
+════════════════════════════════════════════════════════════
+
+PadHalo 是由作者免费提供的个人、社区软件，不是商品。除本声明明确允许的范围外，保留所有权利。
+PadHalo is free community software provided by its author, not a commercial product. All rights are reserved except as expressly permitted below.
+
+1. 允许：个人、非商业地使用 PadHalo；完整、免费地分享原版安装包；为非商业目的阅读、修改源码供自己或非商业社区使用。修改版本分发时必须保留本声明、仓库地址，并明确标注并非原版。
+   Allowed: personal, non-commercial use; free redistribution of the complete original package; reading or modifying the source for non-commercial use. Modified distributions must keep this notice and repository URL and clearly state that they are modified, unofficial versions.
+
+2. 禁止任何形式的商业使用。包括但不限于：销售、转售、付费下载、付费安装、收费技术支持、出租、把 PadHalo（无论原版或修改版）作为付费商品、服务、会员权益、赠品或捆绑组件出售；通过付费墙、捐赠返利、带货、商业推广等方式直接或间接获利；用 PadHalo 提供收费校准、定制或维护服务。无论收费名义是“授权费、服务费、下载费、整理费还是赞助”，均不属于允许用途。
+   Commercial use of any kind is prohibited. This includes, without limitation, selling, reselling, paywalled downloads or installation, paid support, renting, bundling PadHalo (original or modified) with a paid product or service, membership perks, commercial giveaways, affiliate/promotional monetisation, or charging for calibration, customisation or maintenance. Calling a fee a “licence”, “service”, “download”, “handling” or “donation reward” does not make it permitted.
+
+3. 非商业的免费再分发不必取得额外许可，但必须保留本文件、仓库链接、作者署名，不得移除或篡改权利声明，不得暗示作者认可、赞助或背书你的版本，也不得把修改版冒充官方版本。商业授权必须事先取得作者的明确书面许可。
+   Free non-commercial redistribution requires no extra permission if this file, the repository link and attribution remain intact and no endorsement is implied. Commercial licensing requires the author's prior express written permission.
+
+4. 本声明不是 OSI 认可的开源许可证。未明确授予的权利均予保留。如本声明与适用法律冲突，以法律强制规定的权利为准。
+   This is not an OSI-approved open-source licence. Rights not expressly granted are reserved. Mandatory rights under applicable law prevail where this notice conflicts with that law.
+
+════════════════════════════════════════════════════════════
+二、从未授权收费；如已付费请立刻要求退款
+════════════════════════════════════════════════════════════
+
+PadHalo 从未授权任何个人、店铺、网站或平台销售本软件。正常使用无需购买、无需授权码、无需付费升级或会员订阅。
+
+如果你已经为 PadHalo（或商家声称内含 PadHalo 的商品）支付了任何费用，请立刻停止继续付款，并马上联系收款方要求全额退款；如仍可撤销支付，也请立即联系支付平台处理。请保留商品页面、聊天记录和付款凭证，并通过项目仓库的 Issues 页面联系作者举报：
+https://github.com/syeet5/PadHalo/issues
+
+这些款项支付给了第三方收款方，不是支付给作者。作者未收到它们，也无法代替收款方退款、冻结收款方账户或保证退款结果。请勿相信任何“官方购买”“正版授权码”“付费去广告”“内部更新渠道”等说法。
+
+PadHalo has never authorised any person, shop, website or platform to sell it. If you have paid for PadHalo or a product advertised as including it, stop further payment immediately and request a full refund from the payee at once. If the payment can still be reversed, contact the payment provider immediately. Keep the listing, chat and payment evidence and report it through the repository's Issues page above. Payments went to the third-party payee, not to the author; the author did not receive them and cannot issue that refund or guarantee its outcome.
+
+════════════════════════════════════════════════════════════
+三、无隶属关系与商标声明
+════════════════════════════════════════════════════════════
+
+PadHalo 是非官方独立项目，与 Microsoft、Xbox、Nintendo、Sony、Valve、Steam、各手柄/手柄配件制造商、OBS Studio 或其他第三方均无隶属、合作、赞助或背书关系。Xbox、XInput、Switch、PlayStation、Steam 及各厂商名称、按钮符号、商标、标识是其各自权利人的财产。本软件仅为了兼容而引用通用手柄布局、按钮标签或标准输入接口，不代表任何权利人的认可。不得利用以上名称进行商业销售或暗示官方授权。
+
+PadHalo is an independent, unofficial project and is not affiliated with, endorsed by, sponsored by or partnered with Microsoft, Xbox, Nintendo, Sony, Valve, Steam, controller manufacturers, OBS Studio or any other third party. All product names, button symbols, trademarks and logos belong to their respective owners.
+
+════════════════════════════════════════════════════════════
+四、软件按“现状”提供，无担保
+════════════════════════════════════════════════════════════
+
+本软件及相关文件按“现状”（AS IS）和“现有”（AS AVAILABLE）提供，不作任何明示或默示担保，包括但不限于适销性、特定用途适用性、不侵权、准确性、连续性、无错误、无病毒、无数据丢失或与特定手柄、游戏、系统版本、录屏软件兼容的担保。
+
+PadHalo 通过系统标准 XInput 接口只读手柄状态，用于绘制悬浮 HUD；它不写入手柄、不模拟按键、不修改真实手柄的输入或固件，不注入游戏、不读取或修改游戏内存，也不提供绕过反作弊、DRM 或访问限制的能力。游戏收到的真实输入仍由系统和游戏自行处理。校准只改变此软件显示的 HUD 状态，不能修复硬件故障，不能改变手柄实际响应，也不能阻止手柄漂移被游戏识别。
+
+XInput 只提供槽位与输入值，不提供可靠的设备唯一序列号或完整硬件品牌信息。因此配置按 XInput 槽位保存，重新插拔、换 USB 口、休眠、使用桥接器或固件改变槽位后，可能出现配置或校准对应到另一手柄的情况；使用前请确认。不同型号的扳机、摇杆原始范围和平台驱动行为可能不同，校准结果取决于你按下和转动的实际范围，不保证在所有设备或游戏中准确。
+
+录屏、直播、桌宠或窗口捕获是否能捕获 HUD，取决于 OBS、Windows、显卡驱动等第三方的捕获方式与设置；项目不保证在所有版本或捕获模式下可见，也不对录制/直播损失负责。
+
+THE SOFTWARE AND FILES ARE PROVIDED “AS IS” AND “AS AVAILABLE”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, ACCURACY, AVAILABILITY, ERROR-FREE OPERATION, COMPATIBILITY OR DATA PRESERVATION. CALIBRATION AND BUTTON REMAPPING AFFECT ONLY PADHALO'S DISPLAYED HUD, NOT CONTROLLER INPUT, FIRMWARE, THE GAME, OR OTHER CONNECTED CONTROLLERS. XInput DOES NOT PROVIDE A RELIABLE PERMANENT DEVICE ID, SO CONFIGURATIONS ARE STORED BY SLOT.
+
+════════════════════════════════════════════════════════════
+五、使用风险与责任限制
+════════════════════════════════════════════════════════════
+
+你应自行确认使用行为符合所在地区法律、游戏服务条款、赛事规则和直播平台规定，并自行承担安装、配置、校准、录制、分发或修改本软件的风险。不得把 PadHalo 用于作弊、侵害他人权益、绕过保护措施、商业销售、欺诈或其他违法用途。
+
+在适用法律允许的最大范围内，作者及贡献者不对任何直接、间接、附带、特殊、惩罚性或后果性损失承担责任，包括但不限于利润、收入、商誉、机会、账号、游戏进度、软件、硬件或数据损失、手柄无法使用、校准误差、录屏失败、第三方索赔、封禁或处罚。你是否安装、使用或信任本软件由你自行决定；不同意本声明请勿安装或使用。
+
+对于第三方修改版、非官方下载站、重新打包的安装包、卖家附加的服务或收费行为，作者不承担任何责任或提供支持。遇到异常请从上方官方仓库核对来源，并尽量保留日志以便报告。
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE AUTHOR AND CONTRIBUTORS ARE NOT LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, PUNITIVE OR CONSEQUENTIAL DAMAGES, INCLUDING LOSS OF PROFIT, GOODWILL, OPPORTUNITY, ACCOUNTS, GAME PROGRESS, SOFTWARE, HARDWARE OR DATA, HARDWARE MALFUNCTIONS, CALIBRATION ERROR, CAPTURE FAILURE OR THIRD-PARTY CLAIMS. YOU USE, INSTALL AND REDISTRIBUTE PADHALO AT YOUR OWN RISK AND MUST COMPLY WITH APPLICABLE LAW AND THIRD-PARTY TERMS. THE AUTHOR IS NOT RESPONSIBLE FOR UNOFFICIAL MODIFIED PACKAGES OR THIRD-PARTY SALES.
+
+════════════════════════════════════════════════════════════
+六、隐私与其他
+════════════════════════════════════════════════════════════
+
+PadHalo 的设置、自定义布局和日志保存在本机（通常为用户 AppData 下的 PadHalo 文件夹），本软件不包含遥测或自动上传手柄数据的功能。安装器只在你主动点击仓库或 Issues 链接时打开默认浏览器。卸载后本机配置可能保留，便于重新安装后继续使用；你可以在退出程序后手动删除相应文件夹。
+
+PadHalo stores settings, custom layouts and local logs on this computer and has no telemetry or automatic controller-data upload. The installer opens a browser only when you click a repository/Issues link. Local settings may remain after uninstall; remove the PadHalo data folder manually after exiting the app if you want to erase them.
+
+如果本声明的任何条款被有管辖权的机关认定无效或不可执行，其余条款仍继续有效，且该无效条款应在法律允许的范围内按其最接近的原意执行。本声明可能随版本更新，更新版本以项目仓库随附的 LICENSE.txt 为准。
+If any provision is held invalid or unenforceable, the remaining provisions remain in effect. Updated notices, when any, are published as LICENSE.txt in the repository.

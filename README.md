@@ -2,9 +2,9 @@
 
 一个无边框、始终置顶、鼠标穿透的 Windows 手柄状态悬浮窗。细线描边、很淡的按下高亮、没有底板；每个 HUD 都能独立选择按钮形态、基础色和按下颜色。设置以**当前选中的手柄**为中心，所有布局与外观操作都只作用于这个 HUD。界面支持 **简体中文 / 繁體中文 / English**，也支持通过语言扩展文件继续增加语言。
 
-支持 XInput 与 DirectInput/HID 兼容输入、最多 20 个手柄槽位、自动型号识别和布局建议、每个 HUD 独立外观、方向键形态、自定义全局快捷键，以及带可读路径和柔和渐隐的摇杆轨迹。
+支持 XInput 与 DirectInput/HID 兼容输入、最多 20 个手柄槽位、自动型号识别和布局建议、每个 HUD 独立外观、方向键形态、带总开关的自定义全局快捷键、来自作者 GitHub 仓库的更新检查，以及带可读路径和柔和渐隐的摇杆轨迹。
 
-v1.5.1 修复了一个页签交互问题：在“布局与外观”页签操作时，隐藏的“屏幕与位置”地图和 HUD 标记不会再抢占鼠标点击或误触发拖动。
+**v1.6.0** 在“界面与偏好”加入全局快捷键启用开关和“检查更新”卡片：可手动检查 GitHub 最新正式版，也可设为 **从不 / 每次打开 / 每周 / 每月** 自动检查。安装向导也在语言选择后的流程中加入“是否自动检查更新”。源码、便携版和安装包均对应本版本。
 
 GitHub：[syeet5/PadHalo](https://github.com/syeet5/PadHalo) · 下载：[最新 Release](https://github.com/syeet5/PadHalo/releases/latest)
 
@@ -27,18 +27,19 @@ GitHub：[syeet5/PadHalo](https://github.com/syeet5/PadHalo) · 下载：[最新
 - **Made for multiple controllers** — each HUD has its own layout, size, colors, press color, opacity, position, display surfaces, D-pad shape, and stick-trail duration. A clear selected-controller workspace keeps every edit scoped to the right HUD.
 - **Your HUD, your style** — choose Chevrons, Pentagons, or Keycaps for the D-pad. Pressed states can be solid highlights or translucent fills in your own pressed color.
 - **Readable joystick trails** — short fading paths drawn in each HUD's pressed color, sampled on every poll and smoothed with curve subdivision. The trail duration is adjustable from 0 to 2 seconds.
-- **Custom global shortcuts** — set your own combinations for show/hide all HUDs, increase/decrease size, and increase/decrease opacity. Defaults include `Ctrl+Alt+H`, `Ctrl+Alt+=`, `Ctrl+Alt+-`, `Ctrl+Alt+PageUp`, and `Ctrl+Alt+PageDown`.
+- **Custom global shortcuts with a master switch** — set your own combinations for show/hide all HUDs, increase/decrease size, and increase/decrease opacity. Defaults include `Ctrl+Alt+H`, `Ctrl+Alt+=`, `Ctrl+Alt+-`, `Ctrl+Alt+PageUp`, and `Ctrl+Alt+PageDown`. Turning the switch off immediately unregisters every hotkey without forgetting your choices.
+- **Update checks from the official repository** — use “Check now” in Settings, or choose Never, Every launch, Weekly, or Monthly for automatic checks against `syeet5/PadHalo` on GitHub. A newer version opens its GitHub Releases page for review; PadHalo never downloads or runs an update by itself.
 - **Transparent, minimal drawing** — input changes only redraw the affected HUD; positions and whole-window opacity reuse the cached bitmap. No background panel covers your game.
 - **OBS-ready** — each HUD exposes a unique window title for Window Capture (Windows Graphics Capture) and can be shown with its original transparency. See the OBS section below for the required capture method.
 - **Trilingual and extensible** — Simplified Chinese, Traditional Chinese, and English are built in. New languages can be added with a single `ILanguagePack` source file, and the source is organized into small modules for further community contributions.
 - **Clean uninstall** — the in-app uninstall flow explicitly warns you and removes the program plus all local settings and logs. The portable executable is self-contained.
 
-Version 1.5.1 fixes a tab hit-testing issue: controls and hidden placement markers from “Display & position” could receive clicks while “Layout & appearance” was open. Hidden workspace controls are now excluded, so appearance controls no longer accidentally start a HUD drag.
+Version 1.6.0 adds the global-shortcut master switch, manual and scheduled GitHub update checks, and an installer page for opting into automatic checks. The source, installer, and portable executable all belong to v1.6.0. Version 1.5.1 fixed a tab hit-testing issue where hidden “Display & position” controls could receive clicks while “Layout & appearance” was open.
 
 ### Download
 
-- **Installer (recommended):** `PadHalo-Setup-1.5.1.exe` — per-user install, optional desktop shortcut, language selection first, uninstaller included.
-- **Portable:** `PadHalo.exe` — run directly. Windows 10/11 and .NET Framework 4.x are already available on supported systems.
+- **Installer (v1.6.0):** `PadHalo-Setup-1.6.0.exe` — per-user install, optional desktop shortcut, language selection first, automatic-update preference page, uninstaller included.
+- **Portable (v1.6.0):** `dist/PadHalo.exe` — run directly. Windows 10/11 and .NET Framework 4.x are already available on supported systems.
 
 > The release binaries are not commercially code-signed. Windows may show an "Unknown publisher" or SmartScreen prompt; verify the SHA-256 checksums attached to the release before running.
 
@@ -64,11 +65,15 @@ Version 1.5.1 fixes a tab hit-testing issue: controls and hidden placement marke
 | 程序已经在运行时再次双击 `PadHalo.exe` | 把已有的设置窗口带回前台 |
 | 鼠标拖动设置窗口顶部标题区域 | 移动设置窗口本身 |
 
+默认的 `Ctrl + Alt + H` 本来就是**全局显示 / 隐藏 HUD 的快捷键**。v1.6.0 又给整套全局快捷键加了独立的启用开关：开关在“界面与偏好 → 全局快捷键”卡片右侧，关闭后立即释放全部组合键（其他程序可以重新使用），但已录制的快捷键不会丢失，重新打开即恢复注册。详见下方“全局快捷键”。
+
 ## 安装包
 
-在 [GitHub Releases](https://github.com/syeet5/PadHalo/releases/latest) 下载 `PadHalo-Setup-1.5.1.exe`，它是标准 Windows 安装向导（简体中文 / 繁體中文 / English 可选）：
+在 [GitHub Releases](https://github.com/syeet5/PadHalo/releases/latest) 下载 `PadHalo-Setup-1.6.0.exe`，它是标准 Windows 安装向导（简体中文 / 繁體中文 / English 可选）；便携版 `PadHalo.exe` 与 SHA-256 校验文件也附在同一发布中：
 
-- 安装器脚本设置了 `ShowLanguageDialog=yes`：**向导会先询问语言**，选好后才显示欢迎页和后续页面。`release\PadHalo-Setup-1.5.1.exe` 即包含完整 v1.5.1 主程序的安装包，支持简体中文 / 繁體中文 / English 安装向导。
+- 安装器脚本设置了 `ShowLanguageDialog=yes`：**向导会先询问语言**，选好后才显示欢迎页和后续页面。
+- **v1.6.0 安装器新增页**：选完语言并经过欢迎页后，会出现独立的 **“自动检查更新”** 页面（标题、说明和两个选项均随安装器语言切换）。两个单选项是 **“是，每次打开 PadHalo 时自动检查（推荐）”**（默认选中）和 **“否，不自动检查更新”**；页面会说明以后可在“界面与偏好”更改，且不会上传手柄数据。选择“是”会在首次启动时把自动检查频率设为“每次打开”，选择“否”设为“从不”；手动“检查更新”按钮仍然可用。
+- 安装器把上述选择写入 `%LOCALAPPDATA%\PadHalo\installer-preferences.ini`（一次性的安装偏好文件，不是模拟点击或覆盖整个 `settings.ini`）。PadHalo 下次启动时只应用 `update.interval`，随后删除这个标记文件，因此升级不会弄丢已有手柄、布局、校准、快捷键开关等设置。
 - 在 **选择目标位置** 页面可以选择安装目录，默认是当前用户的 `%LOCALAPPDATA%\Programs\PadHalo`，不需要管理员权限；也可以点“浏览”换到其他可写目录。
 - 在 **选择附加任务** 页面有 **创建桌面快捷方式** 选项，默认勾选；取消勾选就只创建开始菜单快捷方式，不创建桌面快捷方式。
 - 安装完成页可以勾选立即启动 PadHalo。安装向导会创建一个开始菜单快捷方式，并在“设置 → 应用 → 已安装的应用”中注册卸载程序。
@@ -193,6 +198,26 @@ Version 1.5.1 fixes a tab hit-testing issue: controls and hidden placement marke
 
 ![摇杆轨迹渲染预览（示意路径）](assets/stick-trail-preview.png)
 
+## 检查更新
+
+v1.6.0 在 **设置（左下角）→ 界面与偏好** 加入 **“检查更新”** 卡片，更新只来自作者的公开仓库 **[syeet5/PadHalo](https://github.com/syeet5/PadHalo)**，不使用第三方下载站或更新服务。
+
+| 控件 | 行为 |
+| --- | --- |
+| **检查更新** 按钮 | 手动向 `https://api.github.com/repos/syeet5/PadHalo/releases/latest` 查询最新正式版。查询在后台线程进行，不冻结 HUD 或设置窗口；按钮短暂显示“正在检查…”。手动检查不受自动检查频率限制。 |
+| **从不** | 关闭自动检查；每次启动均不会自动访问 GitHub，但手动按钮仍可使用。安装器选“否”会设为这一项。 |
+| **每次打开** | 每次启动 PadHalo 后在后台检查一次（新配置的默认值，也是安装器选“是”写入的方式）。在运行中把选项切到“每次打开”也会立刻检查一次。 |
+| **每周** | 从上次**成功**检查起满 7 天后，下一次启动时检查。 |
+| **每月** | 从上次**成功**检查起满一个日历月（例如 1 月 31 日→2 月 28 日，按目标月份最后一天收束）后，下一次启动时检查。 |
+| **状态行** | 显示“尚未检查更新”“正在检查…”“已是最新版本 · 上次检查 本地时间”“发现新版本 v… · 点击‘检查更新’查看”或检查失败提示；界面根据当前版本与上次成功结果即时计算，不依赖写死的提示。 |
+
+- **只提示，不静默安装**：版本号从 `tag_name` 读取，按数字版本比较（`v1.6.0` / `1.6.0` 可识别），且会忽略草稿和预发布版。发现更高版本时弹窗显示当前版本与最新版本，默认按钮是“是”；只有用户确认后才用默认浏览器打开结果中的 GitHub Releases 页面，由用户自己选择下载。PadHalo 不会自行下载 exe、替换正在运行的程序或执行安装包。
+- **失败不打扰游戏**：手动检查失败会弹出带原因的提示；后台自动检查失败只写 `padhalo.log` 并在设置卡片显示黄色重试状态，不弹出会抢焦点的大窗口。检查超时 15 秒。失败不会改写“上次成功检查”时间或之前已知的最新版本；因此每周/每月模式会在之后启动时再次尝试，直到成功。
+- **不反复弹同一个版本**：自动检查发现新版本时，每个版本只自动弹窗提醒一次；用户选择“稍后”后，卡片仍显示“发现新版本”，可随时手动再次查看，直到发布更新的版本或安装它。手动检查每次都会明确给出结果。
+- **版本与持久化**：本地版本取自主程序集 `AssemblyVersion`（本构建是 `1.6.0.0`，界面显示 `v1.6.0`）。成功检查后保存 `update.lastcheck`（UTC ISO-8601）、`update.latestversion`，并保存 `update.notifiedversion` 以免同版本反复弹窗；旧版本或同版本不会提示“可更新”，因此本地开发版高于 GitHub 最新正式版时也不会被降级。成功检查到没有新版本时清空已提醒版本记录。
+- **隐私边界**：更新检查只发出只读 HTTPS GET，读取该公开仓库的 GitHub Release 元数据；请求带有 `PadHalo/版本号` 的 User-Agent，不包含手柄输入、手柄名称、本机设置、账号、令牌或遥测数据，也不会把设置上传到仓库或任何服务器。只有手动点击“是”打开更新页面时才调用系统默认浏览器。
+- **安装时的选择**：详见上面的“安装包”。`installer\PadHalo.iss` 生成的安装页在选完语言后出现；“是”对应“每次打开”，“否”对应“从不”，首次启动消费一次性偏好标记后，之后均可在卡片中更改。
+
 ## 全局快捷键
 
 在 **设置（左下角）→ 界面与偏好 → 全局快捷键** 卡片打开自定义快捷键窗口。点击任意一行进入录制状态，直接按下想用的组合键即可；`Esc` 取消当前录制，`Backspace` / `Delete` 清除当前项，也可以点 **清除**。**恢复默认** 只是重置草稿，点 **确定** 才保存并立即重新注册；点 **取消** 不改动原快捷键。
@@ -210,6 +235,7 @@ Version 1.5.1 fixes a tab hit-testing issue: controls and hidden placement marke
 - **组合规则**：必须包含 `Ctrl` 或 `Alt`，也可以再叠加 `Shift`；`F1–F24` 允许不带修饰键单独使用。仅 `Shift + 字母` 或普通字母不会注册，避免全局劫持正常打字。
 - **冲突处理**：录制时如果组合已分配给另一动作，会明确提示是哪一项并拒绝重复；要腾出它请先修改或清除原来那一行。保存时如果组合被其他软件占用，会保存选择并弹出黄色警告列出注册失败的项，可在关闭冲突程序后重新打开该窗口应用，或换一个组合。
 - 调整大小/不透明度作用于**当前选中的 HUD**（在设置顶部选择，或在托盘/再次打开设置时以最近选中项为准）；改变外观会像手动拖动滑块一样立即更新真实 HUD 并保存。没有选中 HUD 时回退到 HUD1。录制快捷键期间旧快捷键会临时停用，关闭窗口后按保存结果重新注册。
+- **快捷键总开关**：卡片右侧是独立开关，默认 **开启**。关闭后会立即 `UnregisterHotKey` 全部五项组合键（`Ctrl+Alt+H` 等不再响应，输入也不会被全局吞掉），卡片提示变为“已停用”，开关状态保存为 `shortcutsenabled=0`；已经录制的组合键和未选中的清空状态都保留，下次启动也不会自动注册。重新打开后按当前表重新注册；若有组合被其他程序占用，仍会列出并警告。关闭时仍可点击卡片进入编辑器预先修改，点“确定”只保存草稿而不会偷偷重新注册。开关不影响托盘“显示悬浮窗”和每个 HUD 自己的显示开关。
 - 快捷键由独立的消息窗口调用 Windows `RegisterHotKey` 注册，使用 `MOD_NOREPEAT`；不安装键盘钩子、不记录键盘输入。快捷键表、默认值和存储格式都集中在 `src\Shortcuts.cs`，注册器在 `src\GlobalHotkeys.cs`。
 
 ## 设置入口与“界面与偏好”页面
@@ -226,14 +252,15 @@ Version 1.5.1 fixes a tab hit-testing issue: controls and hidden placement marke
 
 ![屏幕与位置二级页签](assets/settings-display-preview.png)
 
-点击左下角带地球图标的 **设置** 会切换到独立的 **界面与偏好** 页面（窗口自动收起为紧凑高度），扳机读数、软件颜色、语言、仓库链接和免责声明都集中在这里；底部 **返回** 或按 `Esc` 回到手柄设置。托盘再次打开设置也会回到主页面。这个页面包含：
+点击左下角带地球图标的 **设置** 会切换到独立的 **界面与偏好** 页面（窗口自动收起为紧凑高度），扳机读数、软件颜色、语言、全局快捷键、更新检查、仓库链接和免责声明都集中在这里；底部 **返回** 或按 `Esc` 回到手柄设置。托盘再次打开设置也会回到主页面。v1.6.0 的偏好页为更新卡片加高到 736 个设计像素，屏幕可用高度不足时仍按比例缩放，底部返回/退出按钮不会跑出屏幕。这个页面包含：
 
 ![界面与偏好页面](assets/settings-preferences-preview.png)
 
 - **扳机读数**：可选 `百分比`（如 61%）或 `数值 0–255`（直接显示 XInput 原始扳机读数，不改成替代刻度）。只改变 HUD 中两个扳机数字的显示格式，进度条、校准映射和真实输入不变；每只手柄独立保存，未独立编辑时跟随 HUD1。
 - **软件颜色**：`默认 / 暗色 / 亮色 / 跟随系统`。默认是原来的深绿风格；暗色是中性深底与冷蓝强调色；亮色是浅底深字；跟随系统读取 Windows 的应用亮暗色模式并自动更新。软件主题只改变 PadHalo 自己的设置、布局编辑、校准、重命名和声明窗口，不改变 HUD 的手柄配色，也不改其他软件或系统主题。
 - **语言**：标签左侧有地球图标，按钮显示各语言自己的名称（`简体中文 / 繁體中文 / English`…）。语言是全局设置，立即切换全部软件界面并保存；通过代码贡献的更多语言会自动出现在这里，超过三项自动换行并撑高页面。
-- **全局快捷键** 卡片（键盘图标）：打开自定义快捷键窗口，管理隐藏/显示、大小与不透明度的全局组合键；详见上面的快捷键章节。
+- **全局快捷键** 卡片（键盘图标）：右侧开关一键启用/停用全部全局组合键；点击卡片其余位置打开自定义快捷键窗口，管理隐藏/显示、大小与不透明度的全局组合键；详见上面的快捷键章节。
+- **检查更新** 卡片：当前版本与仓库来源、手动“检查更新”按钮、四个自动频率（从不 / 每次打开 / 每周 / 每月）和检查状态。完整行为与隐私边界见上面的“检查更新”章节。
 - **GitHub 仓库** 卡片：在浏览器打开 `https://github.com/syeet5/PadHalo`。
 - **许可与免责声明** 卡片：在应用内打开带滚动条的完整 LICENSE 阅读窗口（含仓库链接、非商用、付费退款和其他免责声明）。
 - **打开日志**：用系统默认文本查看器打开本机 `padhalo.log`，方便排查连接或校准问题。
@@ -254,9 +281,9 @@ Version 1.5.1 fixes a tab hit-testing issue: controls and hidden placement marke
 ## 数据与文件
 
 - 配置、日志优先存放在 `%LOCALAPPDATA%\PadHalo\`。
-- 如果当前进程写不了该目录，会自动改放到可写的 `PadHaloData\`（在本工作区里是 `dist\PadHaloData\`），不影响使用。设置文件是 `settings.ini`，日志是 `padhalo.log`。
-- `dist\PadHalo.exe`：v1.5.1 便携版成品，无第三方运行库；依赖 Windows 自带的 .NET Framework 4.x、XInput、WinMM 和 System.Management。`release\PadHalo-Setup-1.5.1.exe` 是与本版本源码、便携版一致的安装包；发布时把安装包、便携版与 `PadHalo-v1.5.1-SHA256SUMS.txt` 一并附在 GitHub Release。
-- 设置文件保留 `language=` 等全局项和 `hotkey.<动作>`（原生修饰键位掩码,虚拟键码，例如 `3,72`；`0,0` 表示未分配），并用 `controller.<槽位>.*` 保存每个手柄的名称、识别型号 `model=`、继承状态、布局、大小、颜色、方向键形态 `dpreshape=`、透明度、摇杆轨迹暂留 `trailms=`（0–2000 毫秒，步进 100）、自定义布局、`position=x,y`（统一的屏幕1基准比例）和 `displayscreen.<设备名>=1`（各屏独立开关）。根级 `trailms=` 保存 HUD1 的兼容值。新字段缺失时按旧默认值加载，旧配置不会丢；早期测试构建写出的 `trailinterval=` 会被忽略，不影响其他设置。v1.4 单手柄配置会自动迁移为 HUD1；v1.5 的旧 `showhud` 与按屏位置会迁移为屏幕 1 开关和统一比例。
+- 如果当前进程写不了该目录，会自动改放到可写的 `PadHaloData\`（在本工作区里是 `dist\PadHaloData\`），不影响使用。设置文件是 `settings.ini`，日志是 `padhalo.log`。安装器的一次性偏好文件是同目录的 `installer-preferences.ini`，启动应用时读取成功后即删除；卸载流程清空本地数据时也会一并处理。
+- `dist\PadHalo.exe`：v1.6.0 发布用便携版成品，无第三方 NuGet 包；依赖 Windows 自带的 .NET Framework 4.x、XInput、WinMM、System.Management 和 `System.Web.Script.Serialization`（`System.Web.Extensions.dll`，用于读取 GitHub 的 JSON）。`release\PadHalo-Setup-1.6.0.exe` 是配套的安装包，`release\PadHalo.exe` 是同一便携版的发布副本；`PadHalo-v1.6.0-SHA256SUMS.txt` 与 `PadHalo-v1.6.0-RELEASE-NOTES.md` 提供对应校验值和发行说明。`release\` 中仍保留的 v1.5.1 文件是本机历史发布产物，不属于 v1.6.0 发布。
+- 设置文件保留 `language=`、`theme=` 等全局项和 `hotkey.<动作>`（原生修饰键位掩码,虚拟键码，例如 `3,72`；`0,0` 表示未分配）；v1.6.0 新增 `shortcutsenabled=1|0`、`update.interval=never|everylaunch|weekly|monthly`，以及上次成功检查的 `update.lastcheck=<UTC ISO-8601>`、上次查到的最新版本 `update.latestversion=<版本>` 和已自动提醒过的 `update.notifiedversion=<版本>`。并用 `controller.<槽位>.*` 保存每个手柄的名称、识别型号 `model=`、继承状态、布局、大小、颜色、方向键形态 `dpreshape=`、透明度、摇杆轨迹暂留 `trailms=`（0–2000 毫秒，步进 100）、自定义布局、`position=x,y`（统一的屏幕1基准比例）和 `displayscreen.<设备名>=1`（各屏独立开关）。根级 `trailms=` 保存 HUD1 的兼容值。新字段缺失时按旧默认值加载（快捷键默认启用，自动检查默认每次打开），旧配置不会丢；未知的频率值回退“每次打开”，损坏的时间/版本值被忽略；早期测试构建写出的 `trailinterval=` 也会被忽略，不影响其他设置。v1.4 单手柄配置会自动迁移为 HUD1；v1.5 的旧 `showhud` 与按屏位置会迁移为屏幕 1 开关和统一比例。
 - 托盘图标由标准 `NotifyIcon` 注册。Windows 11 可能把新图标放进 `^` 折叠区；也可以在“设置 → 个性化 → 任务栏 → 其他系统托盘图标”里设为显示。若从受限的自动化环境启动，请确认启动的 exe 没有被 NTFS 标为“低完整性”（`build.ps1` 会在编译后主动把产物设为 Medium）。
 - `src\`：C# 源码；`src\Languages\` 可用于社区语言扩展（构建脚本会递归编译 `src\` 下的 `.cs`）；`tools\make-icon.ps1` 生成应用图标；`build.ps1` 用系统自带的 `csc.exe` 编译，无 NuGet 或网络依赖。
 - 重新编译：在项目目录运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`。
@@ -277,6 +304,7 @@ HUD 只在需要时重新绘制，透明背景和鼠标穿透保持不变：
 | 文件 | 职责 / 扩展点 |
 | --- | --- |
 | `src\Shortcuts.cs`、`src\GlobalHotkeys.cs` | 快捷键动作表、默认组合键、显示格式、存储与 `RegisterHotKey`；新增动作只需扩展 `ShortcutAction` 与 `ShortcutCatalog`，编辑器和注册循环自动跟随 |
+| `src\UpdateChecker.cs` | `UpdateCheckInterval` / `UpdatePolicy` 的频率、存储和安装偏好握手；`UpdateChecker` 负责 GitHub 最新正式版 API、版本/URL 校验及错误分类。无窗口依赖，可用本地 HTTP 响应测试 |
 | `src\StickTrail.cs` | 纯内存摇杆轨迹历史、每帧采样、寿命淘汰和 alpha 帧；不依赖窗体或输入后端 |
 | `src\HudRenderer.cs` | 纯绘制入口；新增 HUD 图元时在此添加对应 `Draw*`，输入/状态模型保持独立 |
 | `src\InputReader.cs`、`src\ControllerModels.cs` | XInput 0–3 与经典 WinMM 4–19 的输入适配和型号/布局建议；接入新协议时实现同样的 `PadState` 快照 |
@@ -314,7 +342,7 @@ OBS 的“游戏采集”只抓取游戏自己的图形交换链，不包含任�
 - **从未授权任何人或平台收费销售。** 如果你为 PadHalo 或声称包含它的商品付过款，请立即停止继续付款并马上向收款方要求全额退款，同时通过 [GitHub Issues](https://github.com/syeet5/PadHalo/issues) 联系作者举报。款项没有支付给作者，作者无法代替第三方收款方退款。
 - 与 Microsoft、Xbox、Nintendo、Sony、Valve、手柄厂商、OBS 等无隶属或背书关系，相关名称、商标和按钮符号归各自权利人所有。
 - 软件按“现状”提供、不作任何明示或默示担保；校准只影响 HUD 显示，不能修复硬件故障或改变真实输入。在法律允许范围内，作者不对数据、硬件、账号、录屏、游戏进度或第三方收费等损失承担责任。使用须遵守所在地法律、游戏条款和平台规则。
-- 设置和日志仅保存在本机，本软件没有遥测或自动上传手柄数据。
+- 设置和日志仅保存在本机，本软件没有遥测，也不会上传手柄数据。用户手动触发的更新检查，或把自动检查设为“每次打开 / 每周 / 每月”后，PadHalo 会向 GitHub 请求本仓库的公开 Release 元数据（详见“检查更新”）；该请求不包含手柄输入、手柄名称或本地设置，也不携带账号令牌。设为“从不”后只保留手动检查。
 
 ## 兼容性与已知限制
 

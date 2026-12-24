@@ -18,7 +18,7 @@ namespace PadHalo
     {
         public const int DesignWidth = 460;
         public const int BaseDesignHeight = 679;
-        private const int PreferencesDesignHeight = 576;
+        private const int PreferencesDesignHeight = 736;
 
         private const int HitNone = -1;
         private const int HitClose = 0;
@@ -50,8 +50,11 @@ namespace PadHalo
         private const int HitOpenLog = 372;
         private const int HitUninstall = 373;
         private const int HitShortcuts = 374;
+        private const int HitShortcutsToggle = 375;
+        private const int HitUpdateCheck = 376;
         private const int HitDpadShapeBase = 380;
         private const int HitWorkspaceBase = 390;
+        private const int HitUpdateIntervalBase = 400;
 
         private const float LanguageHeight = 32f;
         private const float ControllersTitleTop = 76f;
@@ -72,6 +75,8 @@ namespace PadHalo
         private const float PrefThemeTop = 170f;
         private const float PrefLanguageTop = 216f;
         private const float LanguageRowStride = 38f;
+        private const float ShortcutCardHeight = 52f;
+        private const float UpdateCardHeight = 142f;
 
         private static Color Accent { get { return UiTheme.Accent; } }
         private static Color AccentBright { get { return UiTheme.AccentBright; } }
@@ -116,6 +121,12 @@ namespace PadHalo
         private DpadShape _dpadShape = DpadShape.Chevron;
         private int _trailDurationMs = StickTrailHistory.DefaultDurationMs;
         private UiThemeMode _themeMode = UiThemeMode.Default;
+        private bool _shortcutsEnabled = true;
+        private UpdateCheckInterval _updateInterval = UpdateCheckInterval.EveryLaunch;
+        private bool _updateChecking;
+        private DateTime? _updateLastCheckedUtc;
+        private string _updateLatestVersion = string.Empty;
+        private UpdateCheckFailure _updateFailure = UpdateCheckFailure.None;
         private HudPosition _position = new HudPosition(1f, 1f);
         private HudLayoutPreset _layoutPreset = HudLayoutPreset.Xbox;
         private HudSize _layoutSize = HudSize.Medium;
@@ -151,6 +162,9 @@ namespace PadHalo
         public event Action<TriggerDisplayMode> TriggerDisplayRequested;
         public event Action<DpadShape> DpadShapeRequested;
         public event Action<UiThemeMode> ThemeRequested;
+        public event Action<bool> ShortcutsEnabledRequested;
+        public event Action<UpdateCheckInterval> UpdateIntervalRequested;
+        public event Action CheckUpdatesRequested;
         public event Action OpenGitHubRequested;
         public event Action OpenLicenseRequested;
         public event Action OpenLogRequested;
@@ -239,7 +253,8 @@ namespace PadHalo
         }
 
         private float PrefShortcutsTop { get { return 264f + PrefLanguageExtra; } }
-        private float PrefDividerTop { get { return PrefShortcutsTop + 60f; } }
+        private float PrefUpdateTop { get { return PrefShortcutsTop + 64f; } }
+        private float PrefDividerTop { get { return PrefUpdateTop + UpdateCardHeight + 14f; } }
         private float PrefGitHubTop { get { return PrefDividerTop + 14f; } }
         private float PrefLicenseTop { get { return PrefGitHubTop + 58f; } }
         private float PrefActionsTop { get { return PrefLicenseTop + 76f; } }
@@ -359,7 +374,31 @@ namespace PadHalo
 
         private RectangleF GetShortcutsRect()
         {
-            return new RectangleF(24f, PrefShortcutsTop, DesignWidth - 48f, 44f);
+            return new RectangleF(24f, PrefShortcutsTop, DesignWidth - 48f, ShortcutCardHeight);
+        }
+
+        private RectangleF GetShortcutToggleRect()
+        {
+            return new RectangleF(360f, PrefShortcutsTop + 6f, 68f, 40f);
+        }
+
+        private RectangleF GetUpdateRect()
+        {
+            return new RectangleF(24f, PrefUpdateTop, DesignWidth - 48f, UpdateCardHeight);
+        }
+
+        private RectangleF GetUpdateCheckRect()
+        {
+            RectangleF card = GetUpdateRect();
+            return new RectangleF(card.Right - 16f - 118f, card.Y + 8f, 118f, 30f);
+        }
+
+        private RectangleF GetUpdateIntervalRect(int index)
+        {
+            RectangleF card = GetUpdateRect();
+            const float gap = 5f;
+            float width = (card.Width - 32f - gap * 3f) / 4f;
+            return new RectangleF(card.X + 16f + index * (width + gap), card.Y + 77f, width, 32f);
         }
 
         private RectangleF GetFooterSettingsRect()
@@ -683,6 +722,47 @@ namespace PadHalo
             {
                 Invalidate();
             }
+        }
+
+        public void UpdatePreferences(bool shortcutsEnabled, UpdateCheckInterval updateInterval,
+            bool updateChecking, DateTime? lastUpdateCheckUtc, string latestKnownVersion,
+            UpdateCheckFailure updateFailure)
+        {
+            latestKnownVersion = latestKnownVersion ?? string.Empty;
+            bool changed = _shortcutsEnabled != shortcutsEnabled ||
+                           _updateInterval != updateInterval ||
+                           _updateChecking != updateChecking ||
+                           _updateLastCheckedUtc != lastUpdateCheckUtc ||
+                           !string.Equals(_updateLatestVersion, latestKnownVersion, StringComparison.Ordinal) ||
+                           _updateFailure != updateFailure;
+            if (!changed) return;
+            _shortcutsEnabled = shortcutsEnabled;
+            _updateInterval = updateInterval;
+            _updateChecking = updateChecking;
+            _updateLastCheckedUtc = lastUpdateCheckUtc;
+            _updateLatestVersion = latestKnownVersion;
+            _updateFailure = updateFailure;
+            if (IsHandleCreated) Invalidate();
+        }
+
+        private bool HasKnownNewerVersion()
+        {
+            return !string.IsNullOrEmpty(_updateLatestVersion) &&
+                   UpdateChecker.IsNewerThanCurrent(_updateLatestVersion);
+        }
+
+        private string UpdateStatusText()
+        {
+            if (_updateChecking) return Loc.T("update.checking");
+            if (HasKnownNewerVersion()) return Loc.F("update.status.available", _updateLatestVersion);
+            if (_updateFailure != UpdateCheckFailure.None) return Loc.T("update.status.failed");
+            if (_updateLastCheckedUtc.HasValue)
+            {
+                string checkedAt = _updateLastCheckedUtc.Value.ToLocalTime()
+                    .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                return Loc.F("update.status.latest", checkedAt);
+            }
+            return Loc.T("update.status.notChecked");
         }
 
         private string PrimaryOrFirstDevice()
@@ -1675,6 +1755,7 @@ namespace PadHalo
             }
             DrawLanguageSection(g);
             DrawShortcutSettingsCard(g);
+            DrawUpdateSection(g);
             using (Pen divider = new Pen(Color.FromArgb(25, Accent.R, Accent.G, Accent.B), 1f))
             {
                 g.DrawLine(divider, 24f, PrefDividerTop, DesignWidth - 24f, PrefDividerTop);
@@ -1728,12 +1809,64 @@ namespace PadHalo
                 g.FillPath(fill, path);
                 g.DrawPath(edge, path);
             }
-            DrawKeyboardIcon(g, rect.X + 16f, rect.Y + 13f, 18f, Accent);
-            DrawText(g, Loc.T("prefs.shortcuts"), FontSmallBold, hover ? AccentBright : Accent,
-                new RectangleF(rect.X + 44f, rect.Y, 108f, rect.Height), StringAlignment.Near, StringAlignment.Center);
-            DrawText(g, Loc.T("prefs.shortcutsHint") + "  ›", FontSmall, InkSoft,
-                new RectangleF(rect.X + 152f, rect.Y, rect.Width - 168f, rect.Height),
-                StringAlignment.Far, StringAlignment.Center);
+            Color keyColor = _shortcutsEnabled ? Accent : InkMuted;
+            DrawKeyboardIcon(g, rect.X + 16f, rect.Y + 17f, 18f, keyColor);
+            DrawText(g, Loc.T("prefs.shortcuts"), FontSmallBold,
+                _shortcutsEnabled ? (hover ? AccentBright : Accent) : InkSoft,
+                new RectangleF(rect.X + 44f, rect.Y + 3f, rect.Width - 130f, 24f),
+                StringAlignment.Near, StringAlignment.Center);
+            string hint = Loc.T(_shortcutsEnabled ? "prefs.shortcutsHint" : "prefs.shortcutsOff") + "  ›";
+            float hintWidth = rect.Width - 44f - 84f;
+            DrawText(g, FitText(g, hint, FontSmall, hintWidth), FontSmall, _shortcutsEnabled ? InkSoft : InkMuted,
+                new RectangleF(rect.X + 44f, rect.Y + 24f, hintWidth, 22f),
+                StringAlignment.Near, StringAlignment.Center);
+            DrawSwitch(g, rect.Y + rect.Height / 2f, _shortcutsEnabled, _hover == HitShortcutsToggle);
+        }
+
+        private void DrawUpdateSection(Graphics g)
+        {
+            RectangleF card = GetUpdateRect();
+            using (GraphicsPath path = HudRenderer.RoundRect(card.X, card.Y, card.Width, card.Height, 12f))
+            using (SolidBrush fill = new SolidBrush(Color.FromArgb(20, Accent.R, Accent.G, Accent.B)))
+            using (Pen edge = new Pen(Color.FromArgb(72, Accent.R, Accent.G, Accent.B), 1f))
+            {
+                g.FillPath(fill, path);
+                g.DrawPath(edge, path);
+            }
+            DrawText(g, Loc.T("update.title"), FontSmallBold, Accent,
+                new RectangleF(card.X + 16f, card.Y + 8f, card.Width - 162f, 28f),
+                StringAlignment.Near, StringAlignment.Center);
+            string checkLabel = Loc.T(_updateChecking ? "update.checking" : "update.check");
+            DrawActionButton(g, GetUpdateCheckRect(), checkLabel, Accent,
+                _hover == HitUpdateCheck, _pressed == HitUpdateCheck);
+
+            string summary = Loc.F("update.versionAndSource", UpdateChecker.CurrentVersionText);
+            DrawText(g, FitText(g, summary, FontSmall, card.Width - 32f), FontSmall, InkSoft,
+                new RectangleF(card.X + 16f, card.Y + 34f, card.Width - 32f, 18f),
+                StringAlignment.Near, StringAlignment.Center);
+            DrawText(g, Loc.T("update.auto"), FontSmall, InkSoft,
+                new RectangleF(card.X + 16f, card.Y + 56f, card.Width - 32f, 18f),
+                StringAlignment.Near, StringAlignment.Center);
+
+            for (int i = 0; i < 4; i++)
+            {
+                RectangleF rect = GetUpdateIntervalRect(i);
+                bool selected = (int)_updateInterval == i;
+                bool hover = _hover == HitUpdateIntervalBase + i;
+                DrawChoiceCell(g, rect, 9f, selected, hover, FontSmallChip);
+                string key = i == 0 ? "update.interval.never" :
+                    i == 1 ? "update.interval.launch" :
+                    i == 2 ? "update.interval.weekly" : "update.interval.monthly";
+                string label = FitText(g, Loc.T(key), FontSmallChip, rect.Width - 8f);
+                DrawText(g, label, FontSmallChip, selected ? Accent : (hover ? Ink : InkSoft), rect,
+                    StringAlignment.Center, StringAlignment.Center);
+            }
+
+            Color statusColor = HasKnownNewerVersion() ? Accent : (_updateFailure != UpdateCheckFailure.None ? WaitAmber : InkSoft);
+            string status = UpdateStatusText();
+            DrawText(g, FitText(g, status, FontSmall, card.Width - 32f), FontSmall, statusColor,
+                new RectangleF(card.X + 16f, card.Y + 114f, card.Width - 32f, 20f),
+                StringAlignment.Near, StringAlignment.Center);
         }
 
         private static void DrawKeyboardIcon(Graphics g, float x, float y, float size, Color color)
@@ -2015,7 +2148,11 @@ namespace PadHalo
                     if (GetThemeRect(i).Contains(point)) return HitThemeBase + i;
                 if (GetGitHubRect().Contains(point)) return HitGitHub;
                 if (GetLicenseRect().Contains(point)) return HitLicense;
+                if (GetShortcutToggleRect().Contains(point)) return HitShortcutsToggle;
                 if (GetShortcutsRect().Contains(point)) return HitShortcuts;
+                for (int i = 0; i < 4; i++)
+                    if (GetUpdateIntervalRect(i).Contains(point)) return HitUpdateIntervalBase + i;
+                if (GetUpdateCheckRect().Contains(point)) return _updateChecking ? HitNone : HitUpdateCheck;
                 for (int i = 0; i < 2; i++)
                     if (GetTriggerModeRect(i).Contains(point)) return HitTriggerDisplayBase + i;
                 if (GetLogActionRect().Contains(point)) return HitOpenLog;
@@ -2338,6 +2475,33 @@ namespace PadHalo
             {
                 Action shortcutHandler = ShortcutsRequested;
                 if (shortcutHandler != null) shortcutHandler();
+                return;
+            }
+            if (hit == HitShortcutsToggle)
+            {
+                bool next = !_shortcutsEnabled;
+                _shortcutsEnabled = next;
+                Invalidate();
+                Action<bool> enabledHandler = ShortcutsEnabledRequested;
+                if (enabledHandler != null) enabledHandler(next);
+                return;
+            }
+            if (hit == HitUpdateCheck)
+            {
+                Action checkHandler = CheckUpdatesRequested;
+                if (checkHandler != null) checkHandler();
+                return;
+            }
+            if (hit >= HitUpdateIntervalBase && hit < HitUpdateIntervalBase + 4)
+            {
+                UpdateCheckInterval next = (UpdateCheckInterval)(hit - HitUpdateIntervalBase);
+                if (_updateInterval != next)
+                {
+                    _updateInterval = next;
+                    Invalidate();
+                    Action<UpdateCheckInterval> intervalHandler = UpdateIntervalRequested;
+                    if (intervalHandler != null) intervalHandler(next);
+                }
                 return;
             }
             if (hit == HitFooterSettings)

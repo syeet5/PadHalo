@@ -28,8 +28,18 @@ namespace PadHalo
 
         public bool[] Apply(ShortcutSettings settings)
         {
+            return Apply(settings, true);
+        }
+
+        public bool[] Apply(ShortcutSettings settings, bool enabled)
+        {
             if (_disposed) return new bool[ShortcutSettings.Count];
             UnregisterAll();
+            if (!enabled)
+            {
+                AppLog.Write("Global hotkeys disabled by preference; no keys registered.");
+                return (bool[])_registered.Clone();
+            }
             ShortcutAction[] actions = ShortcutCatalog.Actions;
             for (int i = 0; i < actions.Length; i++)
             {

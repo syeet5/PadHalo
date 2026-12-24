@@ -43,11 +43,14 @@ namespace PadHalo
         private int _ticksUntilDisplayCheck;
         private int _answeredPromptMask;
         private bool _prompting;
+        private bool _updateChecking;
+        private UpdateCheckFailure _updateFailure = UpdateCheckFailure.None;
 
         public TrayApplicationContext(bool demo, EventWaitHandle openSettingsSignal, bool showSettings)
         {
             _openSettingsSignal = openSettingsSignal;
             Settings.Load(out _legacyPosition, out _hasLegacyPosition, out _configuration);
+            bool installerUpdatePreferenceApplied = UpdatePolicy.ApplyInstallerPreference(_configuration);
             Loc.Current = _configuration.Language;
             UiTheme.Mode = _configuration.Theme;
             _lastSystemLight = UiTheme.IsLight;
@@ -97,7 +100,7 @@ namespace PadHalo
             SyncAllOverlays();
             _hotkeys = new GlobalHotkeyManager();
             _hotkeys.Pressed += OnGlobalHotkeyPressed;
-            _hotkeys.Apply(_configuration.Shortcuts);
+            _hotkeys.Apply(_configuration.Shortcuts, _configuration.ShortcutsEnabled);
 
             _timer = new System.Windows.Forms.Timer();
             _timer.Interval = 16;
@@ -112,11 +115,12 @@ namespace PadHalo
             AppLog.Write("PadHalo started" + (demo ? " (demo state)" : "") + ". Connected=" + CountConnected(_lastStates) +
                 ", controllers=" + _configuration.Controllers.Count + ", language=" + _configuration.Language +
                 ", screen=" + _configuration.ActiveScreen);
-            if (_configuration.Controllers.Count > 0)
+            if (_configuration.Controllers.Count > 0 || installerUpdatePreferenceApplied)
             {
                 Settings.Save(_configuration);
             }
             if (showSettings) OpenSettings();
+            StartScheduledUpdateCheckIfDue();
         }
 
         private DisplayInfo ActiveDisplayInfo()
@@ -620,6 +624,9 @@ namespace PadHalo
                     _settingsForm.TriggerDisplayRequested += OnSettingsTriggerDisplayRequested;
                     _settingsForm.DpadShapeRequested += OnSettingsDpadShapeRequested;
                     _settingsForm.ThemeRequested += OnSettingsThemeRequested;
+                    _settingsForm.ShortcutsEnabledRequested += OnSettingsShortcutsEnabledRequested;
+                    _settingsForm.UpdateIntervalRequested += OnSettingsUpdateIntervalRequested;
+                    _settingsForm.CheckUpdatesRequested += OnSettingsCheckUpdatesRequested;
                     _settingsForm.OpenGitHubRequested += OnSettingsOpenGitHub;
                     _settingsForm.OpenLicenseRequested += OnSettingsOpenLicense;
                     _settingsForm.OpenLogRequested += OnSettingsOpenLog;
@@ -1309,22 +1316,169 @@ namespace PadHalo
             }
             finally
             {
-                bool[] registered = _hotkeys.Apply(_configuration.Shortcuts);
-                if (accepted)
+                bool[] registered = _hotkeys.Apply(_configuration.Shortcuts, _configuration.ShortcutsEnabled);
+                if (accepted && _configuration.ShortcutsEnabled) ReportHotkeyRegistrationFailures(registered);
+            }
+        }
+
+        private void ReportHotkeyRegistrationFailures(bool[] registered)
+        {
+            List<string> failures = new List<string>();
+            for (int i = 0; i < ShortcutCatalog.Actions.Length; i++)
+            {
+                ShortcutAction action = ShortcutCatalog.Actions[i];
+                bool failed = i >= registered.Length || !registered[i];
+                if (failed && _configuration.Shortcuts.Get(action).IsSet)
+                    failures.Add(Loc.T(ShortcutCatalog.TitleKey(action)));
+            }
+            if (failures.Count > 0)
+            {
+                string list = string.Join("\n· ", failures.ToArray());
+                MessageBox.Show(_settingsForm, Loc.F("hotkey.unavailable", list),
+                    Loc.T("hotkey.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void OnSettingsShortcutsEnabledRequested(bool enabled)
+        {
+            if (_configuration.ShortcutsEnabled == enabled) return;
+            _configuration.ShortcutsEnabled = enabled;
+            bool[] registered = _hotkeys.Apply(_configuration.Shortcuts, enabled);
+            SaveSettings();
+            SyncSettings();
+            AppLog.Write("Global shortcuts " + (enabled ? "enabled" : "disabled") + " by preference.");
+            if (enabled) ReportHotkeyRegistrationFailures(registered);
+        }
+
+        private void OnSettingsUpdateIntervalRequested(UpdateCheckInterval interval)
+        {
+            if (_configuration.UpdateInterval == interval) return;
+            _configuration.UpdateInterval = interval;
+            _configuration.UpdateNotifiedVersion = string.Empty;
+            SaveSettings();
+            SyncSettings();
+            AppLog.Write("Automatic update check interval changed to " + UpdatePolicy.ToStorage(interval));
+            StartScheduledUpdateCheckIfDue();
+        }
+
+        private void OnSettingsCheckUpdatesRequested()
+        {
+            StartUpdateCheck(true);
+        }
+
+        private void StartScheduledUpdateCheckIfDue()
+        {
+            if (_disposed || _exiting || _updateChecking) return;
+            if (!UpdatePolicy.IsDue(_configuration.UpdateInterval, _configuration.LastUpdateCheckUtc,
+                    DateTime.UtcNow))
+            {
+                return;
+            }
+            StartUpdateCheck(false);
+        }
+
+        private void StartUpdateCheck(bool manual)
+        {
+            if (_disposed || _exiting || _updateChecking) return;
+            _updateChecking = true;
+            _updateFailure = UpdateCheckFailure.None;
+            SyncSettings();
+            AppLog.Write((manual ? "Manual" : "Automatic") + " update check started. current=" +
+                UpdateChecker.CurrentVersionText + ", interval=" + UpdatePolicy.ToStorage(_configuration.UpdateInterval));
+            Version currentVersion = UpdateChecker.CurrentAssemblyVersion;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                UpdateCheckResult result = UpdateChecker.CheckLatest(currentVersion);
+                try
                 {
-                    List<string> failures = new List<string>();
-                    for (int i = 0; i < registered.Length; i++)
+                    OverlayForm owner = _hotkeyForm;
+                    if (owner != null && owner.IsHandleCreated)
                     {
-                        if (!registered[i] && _configuration.Shortcuts.Get((ShortcutAction)i).IsSet)
-                            failures.Add(Loc.T(ShortcutCatalog.TitleKey((ShortcutAction)i)));
-                    }
-                    if (failures.Count > 0)
-                    {
-                        string list = string.Join("\n· ", failures.ToArray());
-                        MessageBox.Show(_settingsForm, Loc.F("hotkey.unavailable", list),
-                            Loc.T("hotkey.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        owner.BeginInvoke(new Action(delegate { ApplyUpdateCheckResult(result, manual); }));
                     }
                 }
+                catch (ObjectDisposedException) { }
+                catch (InvalidOperationException) { }
+            });
+        }
+
+        private void ApplyUpdateCheckResult(UpdateCheckResult result, bool manual)
+        {
+            if (_disposed || _exiting || result == null) return;
+            _updateChecking = false;
+            if (!result.Succeeded)
+            {
+                _updateFailure = result.Failure;
+                SyncSettings();
+                AppLog.Write("Update check failed (" + result.Failure + "): " + result.ErrorMessage);
+                if (manual) ShowUpdateFailure(result);
+                return;
+            }
+
+            _updateFailure = UpdateCheckFailure.None;
+            _configuration.LastUpdateCheckUtc = DateTime.UtcNow;
+            _configuration.LatestKnownUpdateVersion = result.LatestVersion;
+            if (!result.UpdateAvailable) _configuration.UpdateNotifiedVersion = string.Empty;
+            bool notify = result.UpdateAvailable &&
+                          (manual || !string.Equals(_configuration.UpdateNotifiedVersion,
+                              result.LatestVersion, StringComparison.OrdinalIgnoreCase));
+            if (result.UpdateAvailable && notify) _configuration.UpdateNotifiedVersion = result.LatestVersion;
+            SaveSettings();
+            SyncSettings();
+            AppLog.Write("Update check succeeded: current=" + UpdateChecker.CurrentVersionText +
+                ", latest=" + result.LatestVersion + ", updateAvailable=" + result.UpdateAvailable);
+            if (notify) ShowUpdateAvailable(result);
+            else if (manual) ShowUpToDate(result);
+        }
+
+        private IWin32Window DialogOwner()
+        {
+            return _settingsForm != null && !_settingsForm.IsDisposed ? (IWin32Window)_settingsForm : null;
+        }
+
+        private void ShowUpdateAvailable(UpdateCheckResult result)
+        {
+            DialogResult answer = MessageBox.Show(DialogOwner(),
+                Loc.F("update.availableMessage", result.LatestVersion, UpdateChecker.CurrentVersionText),
+                Loc.T("update.availableTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Information,
+                MessageBoxDefaultButton.Button1);
+            if (answer == DialogResult.Yes) OpenReleasePage(result.ReleaseUrl);
+        }
+
+        private void ShowUpToDate(UpdateCheckResult result)
+        {
+            MessageBox.Show(DialogOwner(), Loc.F("update.latestMessage", UpdateChecker.CurrentVersionText),
+                Loc.T("update.latestTitle"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void ShowUpdateFailure(UpdateCheckResult result)
+        {
+            string message;
+            if (result.Failure == UpdateCheckFailure.Http)
+                message = Loc.F("update.failedHttp", result.HttpStatusCode);
+            else if (result.Failure == UpdateCheckFailure.InvalidResponse)
+                message = Loc.F("update.failedInvalid", result.ErrorMessage);
+            else
+                message = Loc.F("update.failedNetwork", result.ErrorMessage);
+            MessageBox.Show(DialogOwner(), message, Loc.T("update.failedTitle"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        private void OpenReleasePage(string url)
+        {
+            if (!UpdateChecker.IsSafeReleaseUrl(url))
+            {
+                AppLog.Write("Refused to open an unexpected update URL: " + url);
+                return;
+            }
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url)
+                { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("Could not open the release page: " + ex.Message);
             }
         }
 
@@ -1401,6 +1555,9 @@ namespace PadHalo
                     HudPalette.DefaultPressedColor, 100, TriggerDisplayMode.Percent, DpadShape.Chevron,
                     StickTrailHistory.DefaultDurationMs);
             }
+            settings.UpdatePreferences(_configuration.ShortcutsEnabled, _configuration.UpdateInterval,
+                _updateChecking, _configuration.LastUpdateCheckUtc, _configuration.LatestKnownUpdateVersion,
+                _updateFailure);
         }
 
         private void OnExit(object sender, EventArgs e)

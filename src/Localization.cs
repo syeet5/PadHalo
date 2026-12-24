@@ -229,6 +229,55 @@ namespace PadHalo
             { "prefs.uninstall", new[] { "卸载 PadHalo", "解除安裝 PadHalo", "Uninstall PadHalo" } },
             { "prefs.shortcuts", new[] { "全局快捷键", "全域快捷鍵", "Global shortcuts" } },
             { "prefs.shortcutsHint", new[] { "显示 · 大小 · 透明度", "顯示 · 大小 · 透明度", "Show · Size · Opacity" } },
+            { "prefs.shortcutsOff", new[] { "已停用 · 点击自定义快捷键", "已停用 · 點擊自訂快速鍵", "Off · click to customize shortcuts" } },
+            { "update.title", new[] { "检查更新", "檢查更新", "Updates" } },
+            { "update.check", new[] { "检查更新", "檢查更新", "Check now" } },
+            { "update.checking", new[] { "正在检查…", "正在檢查…", "Checking…" } },
+            { "update.versionAndSource", new[] {
+                "当前版本 v{0} · 更新来源 github.com/syeet5/PadHalo",
+                "目前版本 v{0} · 更新來源 github.com/syeet5/PadHalo",
+                "Current v{0} · Updates from github.com/syeet5/PadHalo" } },
+            { "update.auto", new[] { "自动检查更新", "自動檢查更新", "Automatically check for updates" } },
+            { "update.interval.never", new[] { "从不", "從不", "Never" } },
+            { "update.interval.launch", new[] { "每次打开", "每次開啟", "Every launch" } },
+            { "update.interval.weekly", new[] { "每周", "每週", "Weekly" } },
+            { "update.interval.monthly", new[] { "每月", "每月", "Monthly" } },
+            { "update.status.notChecked", new[] { "尚未检查更新", "尚未檢查更新", "Not checked yet" } },
+            { "update.status.latest", new[] {
+                "已是最新版本 · 上次检查 {0}",
+                "已是最新版本 · 上次檢查 {0}",
+                "Up to date · checked {0}" } },
+            { "update.status.available", new[] {
+                "发现新版本 v{0} · 点击“检查更新”查看",
+                "發現新版本 v{0} · 點擊「檢查更新」查看",
+                "New version v{0} · click “Check now”" } },
+            { "update.status.failed", new[] {
+                "检查失败 · 点击“检查更新”重试",
+                "檢查失敗 · 點擊「檢查更新」重試",
+                "Check failed · click “Check now” to retry" } },
+            { "update.availableTitle", new[] { "发现新版本", "發現新版本", "Update available" } },
+            { "update.availableMessage", new[] {
+                "发现新版本 v{0}。\n\n当前版本：v{1}\n\n是否打开 GitHub Releases 页面查看并下载？",
+                "發現新版本 v{0}。\n\n目前版本：v{1}\n\n是否開啟 GitHub Releases 頁面查看並下載？",
+                "PadHalo v{0} is available.\n\nCurrent version: v{1}\n\nOpen the GitHub Releases page to view and download it?" } },
+            { "update.latestTitle", new[] { "已是最新版本", "已是最新版本", "You're up to date" } },
+            { "update.latestMessage", new[] {
+                "当前版本 v{0} 已是最新版本。\n\n更新来源：github.com/syeet5/PadHalo",
+                "目前版本 v{0} 已是最新版本。\n\n更新來源：github.com/syeet5/PadHalo",
+                "PadHalo v{0} is the latest version.\n\nUpdate source: github.com/syeet5/PadHalo" } },
+            { "update.failedTitle", new[] { "无法检查更新", "無法檢查更新", "Could not check for updates" } },
+            { "update.failedNetwork", new[] {
+                "无法连接到 GitHub 检查更新：\n{0}\n\n请检查网络连接后重试。",
+                "無法連線到 GitHub 檢查更新：\n{0}\n\n請檢查網路連線後重試。",
+                "Could not reach GitHub to check for updates:\n{0}\n\nCheck your network connection and try again." } },
+            { "update.failedHttp", new[] {
+                "GitHub 返回了 HTTP {0}。\n\n请稍后重试。如果频繁出现，可能是匿名请求暂时达到了 GitHub 的访问频率限制。",
+                "GitHub 傳回了 HTTP {0}。\n\n請稍後重試。如果頻繁出現，可能是匿名請求暫時達到了 GitHub 的存取頻率限制。",
+                "GitHub returned HTTP {0}.\n\nPlease try again later. If this keeps happening, anonymous GitHub API requests may be temporarily rate-limited." } },
+            { "update.failedInvalid", new[] {
+                "GitHub 返回的数据无法识别，暂时无法检查更新。\n\n{0}",
+                "GitHub 傳回的資料無法識別，暫時無法檢查更新。\n\n{0}",
+                "The response from GitHub could not be understood, so updates cannot be checked right now.\n\n{0}" } },
             { "hotkey.title", new[] { "自定义快捷键", "自訂快速鍵", "Custom shortcuts" } },
             { "hotkey.subtitle", new[] {
                 "点击一行后按下新组合键；需含 Ctrl 或 Alt，或单独使用 F1–F24。",
